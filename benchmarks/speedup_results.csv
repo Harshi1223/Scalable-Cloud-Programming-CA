@@ -1,0 +1,4 @@
+worker_nodes,time_seconds,speedup,notes
+1,TBD,1.0,Baseline run sequential
+2,TBD,TBD,2 core nodes m4.large
+3,TBD,TBD,3 core nodes m4.large

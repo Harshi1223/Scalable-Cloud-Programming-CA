@@ -1,0 +1,11 @@
+{
+  "route_id": "BRAY-HOWTH-I",
+  "trip_id": "5703_102",
+  "stop_id": "8220IR0007",
+  "stop_sequence": 10,
+  "delay_seconds": 240,
+  "feed_timestamp": 1751000000,
+  "ingested_at": "2026-07-01T08:15:00Z",
+  "hour_of_day": 8,
+  "day_of_week": 1
+}

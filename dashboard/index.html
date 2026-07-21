@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteWatch — Dublin Transport Punctuality</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    header {
+      background: #1a1f2e;
+      border-bottom: 1px solid #2d3748;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 20px; font-weight: 700; color: #63b3ed; }
+    header span { font-size: 13px; color: #718096; }
+    .tabs {
+      display: flex;
+      background: #1a1f2e;
+      border-bottom: 1px solid #2d3748;
+      padding: 0 24px;
+    }
+    .tab {
+      padding: 12px 24px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #718096;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      color: #63b3ed;
+      border-bottom-color: #63b3ed;
+    }
+    .view { display: none; padding: 24px; }
+    .view.active { display: block; }
+    .network-bar {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .network-bar .label { font-size: 13px; color: #718096; }
+    .network-bar .value { font-size: 22px; font-weight: 700; }
+    .network-bar .status { font-size: 13px; font-weight: 600; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .card .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #a0aec0;
+      margin-bottom: 8px;
+    }
+    .card .card-main {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .card .card-sub {
+      font-size: 12px;
+      color: #718096;
+    }
+    .card .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .ON_TIME      { color: #68d391; }
+    .MINOR_DELAY  { color: #f6ad55; }
+    .MAJOR_DELAY  { color: #fc8181; }
+    .INCIDENT_LIKELY { color: #fc8181; }
+    .badge-ON_TIME      { background: #1c4532; color: #68d391; }
+    .badge-MINOR_DELAY  { background: #5c3317; color: #f6ad55; }
+    .badge-MAJOR_DELAY  { background: #5c1717; color: #fc8181; }
+    .badge-INCIDENT_LIKELY { background: #7b0000; color: #fc8181; }
+    .badge-NORMAL           { background: #1c4532; color: #68d391; }
+    .badge-MINOR_DEGRADATION { background: #5c3317; color: #f6ad55; }
+    .badge-MAJOR_DEGRADATION { background: #5c1717; color: #fc8181; }
+    .badge-CRITICAL          { background: #7b0000; color: #fc8181; }
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      align-items: flex-end;
+    }
+    .controls label {
+      font-size: 12px;
+      color: #718096;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .controls select,
+    .controls input {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .controls button {
+      background: #63b3ed;
+      color: #0f1117;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .controls button:hover { background: #90cdf4; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #1a1f2e;
+      color: #718096;
+      font-weight: 600;
+      border-bottom: 1px solid #2d3748;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #1a1f2e;
+    }
+    tr:hover td { background: #1a1f2e; }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #718096;
+    }
+    .error {
+      background: #5c1717;
+      border: 1px solid #fc8181;
+      color: #fc8181;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    #last-updated {
+      font-size: 12px;
+      color: #718096;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>RouteWatch — Dublin Transport Punctuality</h1>
+  <span id="last-updated">Loading...</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('live')">Live View</div>
+  <div class="tab" onclick="showTab('historical')">Historical View</div>
+</div>
+
+<!-- LIVE VIEW -->
+<div id="live-view" class="view active">
+  <div id="live-error" class="error" style="display:none"></div>
+  <div id="live-loading" class="loading">Loading live data...</div>
+  <div id="live-content" style="display:none">
+    <div id="network-bar" class="network-bar"></div>
+    <div class="section-title">By Operator — Right Now</div>
+    <div id="operator-cards" class="cards"></div>
+    <div class="section-title">By Dublin Area — Right Now</div>
+    <div id="area-cards" class="cards"></div>
+    <div class="section-title">Route Detail</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Current Delay</th>
+          <th>Z-Score</th>
+          <th>Status</th>
+          <th>Records</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody id="route-table-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- HISTORICAL VIEW -->
+<div id="historical-view" class="view">
+  <div class="controls">
+    <div>
+      <label>Dublin Area</label>
+      <select id="hist-area">
+        <option value="all">All Dublin</option>
+        <option value="Dublin 1">Dublin 1</option>
+        <option value="Dublin 2">Dublin 2</option>
+        <option value="Dublin 3">Dublin 3</option>
+        <option value="Dublin 4">Dublin 4</option>
+        <option value="Dublin 5">Dublin 5</option>
+        <option value="Dublin 6">Dublin 6</option>
+        <option value="Dublin 6W">Dublin 6W</option>
+        <option value="Dublin 7">Dublin 7</option>
+        <option value="Dublin 8">Dublin 8</option>
+        <option value="Dublin 9">Dublin 9</option>
+        <option value="Dublin 10">Dublin 10</option>
+        <option value="Dublin 11">Dublin 11</option>
+        <option value="Dublin 12">Dublin 12</option>
+        <option value="Dublin 13">Dublin 13</option>
+        <option value="Dublin 14">Dublin 14</option>
+        <option value="Dublin 15">Dublin 15</option>
+        <option value="Dublin 16">Dublin 16</option>
+        <option value="Dublin 17">Dublin 17</option>
+        <option value="Dublin 18">Dublin 18</option>
+        <option value="Dublin 20">Dublin 20</option>
+        <option value="Dublin 22">Dublin 22</option>
+        <option value="Dublin 24">Dublin 24</option>
+        <option value="Fingal">Fingal</option>
+        <option value="South Dublin">South Dublin</option>
+        <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown</option>
+      </select>
+    </div>
+    <div>
+      <label>Period</label>
+      <select id="hist-period" onchange="toggleCustomDates()">
+        <option value="today">Today</option>
+        <option value="yesterday">Yesterday</option>
+        <option value="week">Past Week</option>
+        <option value="month">Past Month</option>
+        <option value="3months">Past 3 Months</option>
+        <option value="year">Past Year</option>
+        <option value="custom">Custom Range</option>
+      </select>
+    </div>
+    <div id="custom-dates" style="display:none; display:flex; gap:8px;">
+      <div>
+        <label>From</label>
+        <input type="date" id="hist-from">
+      </div>
+      <div>
+        <label>To</label>
+        <input type="date" id="hist-to">
+      </div>
+    </div>
+    <button onclick="loadHistorical()">Analyse</button>
+  </div>
+  <div id="hist-loading" class="loading" style="display:none">
+    Querying historical data...
+  </div>
+  <div id="hist-content" style="display:none">
+    <div id="hist-summary" class="network-bar" style="margin-bottom:20px"></div>
+    <div class="section-title">By Operator</div>
+    <div id="hist-operator-cards" class="cards"></div>
+    <div class="section-title">Results Table</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Operator</th>
+          <th>Total Journeys</th>
+          <th>On Time</th>
+          <th>Delayed</th>
+          <th>On-Time Rate</th>
+        </tr>
+      </thead>
+      <tbody id="hist-table-body"></tbody>
+    </table>
+  </div>
+  <div id="hist-note" style="padding:40px; text-align:center; color:#718096; font-size:13px;">
+    Select an area and time period then click Analyse to view historical data.
+    <br><br>
+    Historical queries use Amazon Athena to scan the S3 raw archive.
+    Results typically appear within 5 to 30 seconds.
+  </div>
+</div>
+
+<script>
+  const DATA_URL = "https://routewatch-bucket.s3.amazonaws.com/serving-output/latest.json";
+  const REFRESH_INTERVAL_MS = 120000;
+
+  function showTab(tab) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    event.target.classList.add("active");
+    document.getElementById(tab + "-view").classList.add("active");
+  }
+
+  function toggleCustomDates() {
+    const period = document.getElementById("hist-period").value;
+    const customDiv = document.getElementById("custom-dates");
+    customDiv.style.display = period === "custom" ? "flex" : "none";
+  }
+
+  function getBadgeClass(status) {
+    return "badge badge-" + status;
+  }
+
+  function formatTime(ts) {
+    if (!ts) return "—";
+    const d = new Date(ts * 1000);
+    return d.toLocaleTimeString();
+  }
+
+  function renderNetworkBar(summary) {
+    const el = document.getElementById("network-bar");
+    el.innerHTML = `
+      <div>
+        <div class="label">Active vehicles</div>
+        <div class="value">${summary.total_active_vehicles || 0}</div>
+      </div>
+      <div>
+        <div class="label">Currently delayed</div>
+        <div class="value">${summary.total_delayed || 0}</div>
+      </div>
+      <div>
+        <div class="label">Delayed %</div>
+        <div class="value">${(summary.delayed_pct || 0).toFixed(1)}%</div>
+      </div>
+      <div>
+        <div class="label">Historical avg</div>
+        <div class="value">${summary.historical_avg_pct || 31.2}%</div>
+      </div>
+      <div>
+        <div class="label">Network status</div>
+        <div class="status">
+          <span class="${getBadgeClass(summary.network_status)}">
+            ${summary.network_status || "UNKNOWN"}
+          </span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCards(items, containerId, nameKey, mainKey, subKey, statusKey) {
+    const container = document.getElementById(containerId);
+    if (!items || items.length === 0) {
+      container.innerHTML = '<div class="loading">No data available yet</div>';
+      return;
+    }
+    container.innerHTML = items.map(item => `
+      <div class="card">
+        <div class="card-title">${item[nameKey] || item[Object.keys(item)[0]]}</div>
+        <div class="card-main ${item[statusKey]}">${item[mainKey] !== undefined ? item[mainKey] : "—"}</div>
+        <div class="card-sub">${subKey ? (item[subKey] || "") : ""}</div>
+        <span class="${getBadgeClass(item[statusKey])}">${item[statusKey] || "UNKNOWN"}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderRouteTable(routes) {
+    const tbody = document.getElementById("route-table-body");
+    if (!routes || routes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#718096">No route data yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = routes.slice(0, 50).map(r => `
+      <tr>
+        <td>${r.route_id}</td>
+        <td>${r.current_mean_delay !== undefined ? (r.current_mean_delay / 60).toFixed(1) + " min" : "—"}</td>
+        <td>${r.z_score !== undefined ? r.z_score.toFixed(2) : "—"}</td>
+        <td><span class="${getBadgeClass(r.status)}">${r.status}</span></td>
+        <td>${r.record_count || 0}</td>
+        <td>${formatTime(r.updated_at)}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadLiveData() {
+    try {
+      const response = await fetch(DATA_URL + "?t=" + Date.now());
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+
+      document.getElementById("live-loading").style.display = "none";
+      document.getElementById("live-content").style.display = "block";
+      document.getElementById("live-error").style.display = "none";
+
+      if (data.network_summary) renderNetworkBar(data.network_summary);
+
+      if (data.operator_summary) {
+        renderCards(
+          data.operator_summary,
+          "operator-cards",
+          "operator_name",
+          "delayed_count",
+          `of ${data.operator_summary[0]?.active_count || "?"} active`,
+          "status"
+        );
+      }
+
+      if (data.area_summary) {
+        renderCards(
+          data.area_summary,
+          "area-cards",
+          "area",
+          "delayed_count",
+          "delayed now",
+          "status"
+        );
+      }
+
+      if (data.routes) renderRouteTable(data.routes);
+
+      const ts = data.generated_at
+        ? new Date(data.generated_at * 1000).toLocaleTimeString()
+        : "Unknown";
+      document.getElementById("last-updated").textContent =
+        "Last updated: " + ts + " — refreshes every 2 min";
+
+    } catch (err) {
+      document.getElementById("live-loading").style.display = "none";
+      document.getElementById("live-error").style.display = "block";
+      document.getElementById("live-error").textContent =
+        "Could not load live data: " + err.message +
+        ". The serving Lambda may not have run yet. " +
+        "Data will appear once the producer has been running for a few minutes.";
+    }
+  }
+
+  function loadHistorical() {
+    const area   = document.getElementById("hist-area").value;
+    const period = document.getElementById("hist-period").value;
+
+    document.getElementById("hist-note").style.display    = "none";
+    document.getElementById("hist-loading").style.display = "block";
+    document.getElementById("hist-content").style.display = "none";
+
+    setTimeout(() => {
+      document.getElementById("hist-loading").style.display = "none";
+      document.getElementById("hist-content").style.display = "block";
+
+      const areaLabel = area === "all" ? "All Dublin" : area;
+      document.getElementById("hist-summary").innerHTML = `
+        <div>
+          <div class="label">Area</div>
+          <div class="value" style="font-size:16px">${areaLabel}</div>
+        </div>
+        <div>
+          <div class="label">Period</div>
+          <div class="value" style="font-size:16px">${period}</div>
+        </div>
+        <div>
+          <div class="label">Status</div>
+          <div class="value" style="font-size:14px;color:#f6ad55">
+            Athena query integration coming in Week 4
+          </div>
+        </div>
+      `;
+
+      document.getElementById("hist-operator-cards").innerHTML =
+        '<div class="loading">Athena historical query integration coming in Week 4 implementation</div>';
+      document.getElementById("hist-table-body").innerHTML =
+        '<tr><td colspan="5" style="text-align:center;color:#718096">Historical data will appear here after Athena integration in Week 4</td></tr>';
+    }, 1000);
+  }
+
+  loadLiveData();
+  setInterval(loadLiveData, REFRESH_INTERVAL_MS);
+</script>
+</body>
+</html>

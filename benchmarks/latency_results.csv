@@ -1,0 +1,5 @@
+rate_multiplier,records_per_sec,avg_latency_ms,max_latency_ms,notes
+1x,TBD,TBD,TBD,Normal 60 second poll rate
+2x,TBD,TBD,TBD,2x replay speed
+5x,TBD,TBD,TBD,5x replay speed
+10x,TBD,TBD,TBD,10x replay speed stress test

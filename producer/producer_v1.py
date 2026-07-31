@@ -8,9 +8,9 @@ Usage:
   python producer/producer_v1.py
 """
 
+import logging
 import os
 import time
-import logging
 from datetime import datetime, timezone
 
 import requests
@@ -57,7 +57,9 @@ def fetch_raw(api_key):
 
 def parse_protobuf(raw_bytes):
     """Parse protobuf bytes into feed object."""
-    from google.transit import gtfs_realtime_pb2  # pylint: disable=import-outside-toplevel
+    from google.transit import (
+        gtfs_realtime_pb2,  # pylint: disable=import-outside-toplevel
+    )
     feed = gtfs_realtime_pb2.FeedMessage()  # pylint: disable=no-member
     feed.ParseFromString(raw_bytes)
     return feed
@@ -68,9 +70,7 @@ def is_dublin_route(route_id):
     if route_id in DUBLIN_IR_ROUTES:
         return True
     parts = route_id.split(" ")
-    if parts and parts[0] in DUBLIN_OPERATORS:
-        return True
-    return False
+    return bool(parts and parts[0] in DUBLIN_OPERATORS)
 
 
 def parse_feed(feed):

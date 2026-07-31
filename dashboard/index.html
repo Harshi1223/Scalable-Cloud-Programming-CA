@@ -74,12 +74,7 @@
       border-radius: 8px;
       padding: 14px 16px;
     }
-    .card .card-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #a0aec0;
-      margin-bottom: 8px;
-    }
+    .card .card-title { font-size: 13px; font-weight: 600; color: #a0aec0; margin-bottom: 8px; }
     .card .card-main { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
     .card .card-sub { font-size: 12px; color: #718096; margin-bottom: 6px; }
     .badge {
@@ -105,12 +100,13 @@
     .badge-MINOR_DEGRADATION { background: #5c3317; color: #f6ad55; }
     .badge-MAJOR_DEGRADATION { background: #5c1717; color: #fc8181; }
     .badge-CRITICAL          { background: #7b0000; color: #fc8181; }
-    .badge-UNKNOWN           { background: #2d3748; color: #e2e8f0; }
+    .badge-UNKNOWN           { background: #2d3748; color: #718096; }
     .search-bar {
       display: flex;
       gap: 12px;
       margin-bottom: 12px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .search-bar input {
       background: #1a1f2e;
@@ -119,7 +115,7 @@
       padding: 8px 12px;
       border-radius: 6px;
       font-size: 13px;
-      width: 300px;
+      width: 280px;
     }
     .search-bar select {
       background: #1a1f2e;
@@ -130,11 +126,7 @@
       font-size: 13px;
     }
     .search-bar span { font-size: 12px; color: #718096; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left;
       padding: 10px 12px;
@@ -144,28 +136,14 @@
       border-bottom: 1px solid #2d3748;
       cursor: pointer;
       -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
       user-select: none;
     }
     th:hover { color: #63b3ed; }
     td { padding: 10px 12px; border-bottom: 1px solid #1a1f2e; }
     tr:hover td { background: #1a1f2e; }
-    .delay-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .delay-bar-track {
-      height: 4px;
-      background: #2d3748;
-      border-radius: 2px;
-      width: 80px;
-    }
-    .delay-bar-fill {
-      height: 4px;
-      border-radius: 2px;
-    }
+    .delay-bar { display: flex; align-items: center; gap: 8px; }
+    .delay-bar-track { height: 4px; background: #2d3748; border-radius: 2px; width: 80px; }
+    .delay-bar-fill { height: 4px; border-radius: 2px; }
     .controls {
       display: flex;
       gap: 12px;
@@ -173,12 +151,7 @@
       margin-bottom: 20px;
       align-items: flex-end;
     }
-    .controls label {
-      font-size: 12px;
-      color: #718096;
-      display: block;
-      margin-bottom: 4px;
-    }
+    .controls label { font-size: 12px; color: #718096; display: block; margin-bottom: 4px; }
     .controls select, .controls input {
       background: #1a1f2e;
       border: 1px solid #2d3748;
@@ -208,20 +181,9 @@
       margin-bottom: 16px;
       font-size: 13px;
     }
-    .zscore-high { color: #fc8181; font-weight: 700; }
-    .zscore-med  { color: #f6ad55; }
-    .zscore-low  { color: #68d391; }
-    .route-name  { font-weight: 600; color: #e2e8f0; }
-    .route-op    { font-size: 11px; color: #718096; margin-top: 2px; }
+    .route-name { font-weight: 600; color: #e2e8f0; }
+    .route-op { font-size: 11px; color: #718096; margin-top: 2px; }
     #last-updated { font-size: 12px; color: #718096; }
-    .stats-row {
-      display: flex;
-      gap: 8px;
-      font-size: 12px;
-      color: #718096;
-      margin-bottom: 8px;
-    }
-    .highlight { color: #63b3ed; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -255,12 +217,11 @@
   <div id="routes-loading" class="loading">Loading route data...</div>
   <div id="routes-content" style="display:none">
     <div class="search-bar">
-      <input type="text" id="route-search" placeholder="Search route e.g. Bus 15, DART, Luas..." oninput="filterRoutes()">
+      <input type="text" id="route-search" placeholder="Search e.g. Bus 15, DART, Luas, Maynooth..." oninput="filterRoutes()">
       <select id="operator-filter" onchange="filterRoutes()">
         <option value="all">All Operators</option>
         <option value="1">Dublin Bus</option>
         <option value="03C">Go-Ahead Ireland</option>
-        <option value="3">Go-Ahead Ireland</option>
         <option value="10000">Luas</option>
         <option value="IR">Irish Rail</option>
       </select>
@@ -370,7 +331,6 @@
     Select a Dublin area and time period then click Analyse.
     <br><br>
     Historical queries use Amazon Athena to scan the S3 raw archive.
-    Results appear within 5 to 30 seconds.
   </div>
 </div>
 
@@ -379,14 +339,42 @@
   const REFRESH_MS = 120000;
 
   const OPERATOR_NAMES = {
-    "1": "Dublin Bus", "03C": "Go-Ahead Ireland", "3": "Go-Ahead Ireland",
-    "10000": "Luas", "IR": "Irish Rail"
+    "1": "Dublin Bus",
+    "03C": "Go-Ahead Ireland",
+    "3": "Go-Ahead Ireland",
+    "10000": "Luas",
+    "IR": "Irish Rail"
   };
 
-  let allRoutes   = [];
-  let sortKey     = "z_score";
-  let sortDesc    = true;
-  let liveData    = null;
+  const IR_ROUTES = [
+    "BRAY-HOWTH-I","DUB-BFT-I","DUB-BFT-O","DUB-CORK-O",
+    "DUB-DRO/DUN-O","DUB-EUROPORT-I","DUB-GALWAY-O","DUB-LIMERICK-I",
+    "DUB-MAYNOOTH-O","DUB-NEN-LIM-I","DUB-PORTLAOIS-O","DUB-SLIGO-O",
+    "DUB-TRALEE-O","DUB-WATERFORD-I","DUB-WESTPORT-I"
+  ];
+
+  const IR_DISPLAY_NAMES = {
+    "BRAY-HOWTH-I":    "DART — Bray to Howth",
+    "DUB-BFT-I":       "Irish Rail — Belfast to Dublin Connolly",
+    "DUB-BFT-O":       "Irish Rail — Dublin Connolly to Belfast",
+    "DUB-CORK-O":      "Irish Rail — Dublin Heuston to Cork",
+    "DUB-DRO/DUN-O":   "Irish Rail — Dublin Connolly to Drogheda",
+    "DUB-EUROPORT-I":  "Irish Rail — Dublin Connolly to Rosslare",
+    "DUB-GALWAY-O":    "Irish Rail — Dublin Heuston to Galway",
+    "DUB-LIMERICK-I":  "Irish Rail — Dublin Heuston to Limerick",
+    "DUB-MAYNOOTH-O":  "Irish Rail — Dublin Connolly to Maynooth",
+    "DUB-NEN-LIM-I":   "Irish Rail — Dublin Heuston to Limerick via Nenagh",
+    "DUB-PORTLAOIS-O": "Irish Rail — Kildare Line (Grand Canal Dock / Heuston to Newbridge / Portlaoise)",
+    "DUB-SLIGO-O":     "Irish Rail — Dublin Connolly to Sligo",
+    "DUB-TRALEE-O":    "Irish Rail — Dublin Heuston to Tralee",
+    "DUB-WATERFORD-I": "Irish Rail — Dublin Heuston to Waterford",
+    "DUB-WESTPORT-I":  "Irish Rail — Dublin Heuston to Westport"
+  };
+
+  let allRoutes = [];
+  let sortKey   = "z_score";
+  let sortDesc  = true;
+  let liveData  = null;
 
   function showTab(tab, el) {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -403,15 +391,14 @@
   }
 
   function badge(status) {
-    return `<span class="badge badge-${status}">${status.replace(/_/g," ")}</span>`;
+    return `<span class="badge badge-${status || 'UNKNOWN'}">${(status || 'UNKNOWN').replace(/_/g," ")}</span>`;
   }
 
   function formatDelay(seconds) {
     if (seconds === undefined || seconds === null) return "—";
     const mins = Math.floor(Math.abs(seconds) / 60);
     const secs = Math.round(Math.abs(seconds) % 60);
-    const sign = seconds < 0 ? "-" : "+";
-    return `${sign}${mins}m${String(secs).padStart(2,"0")}s`;
+    return `${seconds < 0 ? "-" : "+"}${mins}m${String(secs).padStart(2,"0")}s`;
   }
 
   function formatTime(ts) {
@@ -420,9 +407,9 @@
   }
 
   function zClass(z) {
-    if (z >= 3) return "zscore-high";
-    if (z >= 1) return "zscore-med";
-    return "zscore-low";
+    if (z >= 3) return "INCIDENT_LIKELY";
+    if (z >= 1) return "MINOR_DELAY";
+    return "ON_TIME";
   }
 
   function delayBarColor(status) {
@@ -430,6 +417,27 @@
     if (status === "MAJOR_DELAY")     return "#f6ad55";
     if (status === "MINOR_DELAY")     return "#ecc94b";
     return "#68d391";
+  }
+
+  function getRouteDisplayName(r) {
+    if (IR_DISPLAY_NAMES[r.route_id]) return IR_DISPLAY_NAMES[r.route_id];
+    const parts    = (r.route_id || "").split(" ");
+    const agencyId = parts[0];
+    const routeNum = parts.slice(1, 3).join(" ");
+    const opName   = OPERATOR_NAMES[agencyId] || agencyId;
+    if (routeNum) {
+      if (agencyId === "1")     return `Bus ${routeNum}`;
+      if (agencyId === "03C" || agencyId === "3") return `Go-Ahead ${routeNum}`;
+      if (agencyId === "10000") return `Luas ${routeNum}`;
+      return `${opName} ${routeNum}`;
+    }
+    return r.route_id;
+  }
+
+  function getOperatorFromRoute(routeId) {
+    if (IR_ROUTES.includes(routeId)) return "IR";
+    const parts = (routeId || "").split(" ");
+    return parts[0] || "OTHER";
   }
 
   function renderNetworkBar(s) {
@@ -452,9 +460,7 @@
       </div>
       <div>
         <div class="label">Network status</div>
-        <div class="value" style="font-size:16px">
-          ${badge(s.network_status || "UNKNOWN")}
-        </div>
+        <div class="value" style="font-size:16px">${badge(s.network_status)}</div>
       </div>
       <div>
         <div class="label">As of</div>
@@ -464,29 +470,29 @@
   }
 
   function renderOperatorCards(items) {
+    const container = document.getElementById("operator-cards");
     if (!items || items.length === 0) {
-      document.getElementById("operator-cards").innerHTML =
-        '<div class="loading">No operator data yet — speed layer starting up</div>';
+      container.innerHTML = '<div class="loading">No operator data yet — speed layer starting up</div>';
       return;
     }
-    document.getElementById("operator-cards").innerHTML = items.map(op => `
+    container.innerHTML = items.map(op => `
       <div class="card">
         <div class="card-title">${op.operator_name || op.operator_id}</div>
         <div class="card-main ${op.status}">${op.delayed_count}</div>
         <div class="card-sub">delayed of ${op.active_count} active</div>
-        <div class="card-sub">Normal: ~${Math.round(op.active_count * 0.31)} delayed</div>
+        <div class="card-sub">On-time rate: ${op.on_time_rate || 0}%</div>
         ${badge(op.status)}
       </div>
     `).join("");
   }
 
   function renderAreaCards(items) {
+    const container = document.getElementById("area-cards");
     if (!items || items.length === 0) {
-      document.getElementById("area-cards").innerHTML =
-        '<div class="loading">No area data yet — speed layer starting up</div>';
+      container.innerHTML = '<div class="loading">No area data yet</div>';
       return;
     }
-    document.getElementById("area-cards").innerHTML = items.map(area => `
+    container.innerHTML = items.map(area => `
       <div class="card">
         <div class="card-title">${area.area}</div>
         <div class="card-main ${area.status}">${area.delayed_count}</div>
@@ -502,7 +508,8 @@
     document.getElementById("routes-content").style.display = "block";
     allRoutes = (data.routes || []).map(r => ({
       ...r,
-      operator_name: OPERATOR_NAMES[r.route_id?.split(" ")[0]] || "Irish Rail",
+      operator_id:   getOperatorFromRoute(r.route_id),
+      display_name:  getRouteDisplayName(r),
       historical_mean: 180
     }));
     filterRoutes();
@@ -516,8 +523,17 @@
     let filtered = allRoutes.filter(r => {
       const matchSearch = !search ||
         r.route_id.toLowerCase().includes(search) ||
-        (r.operator_name || "").toLowerCase().includes(search);
-      const matchOp = opFilter === "all" || r.route_id.startsWith(opFilter + " ");
+        (r.display_name || "").toLowerCase().includes(search);
+
+      let matchOp = opFilter === "all";
+      if (!matchOp) {
+        if (opFilter === "IR") {
+          matchOp = IR_ROUTES.includes(r.route_id);
+        } else {
+          matchOp = r.route_id.startsWith(opFilter + " ");
+        }
+      }
+
       const matchSt = stFilter === "all" || r.status === stFilter;
       return matchSearch && matchOp && matchSt;
     });
@@ -533,30 +549,22 @@
 
     const tbody = document.getElementById("route-table-body");
     if (filtered.length === 0) {
-      tbody.innerHTML =
-        '<tr><td colspan="7" style="text-align:center;color:#718096">No routes match your filter</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#718096">No routes match your filter</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(r => {
-      const delayMins    = ((r.current_mean_delay || 0) / 60).toFixed(1);
-      const normalMins   = ((r.historical_mean || 180) / 60).toFixed(1);
-      const z            = (r.z_score || 0).toFixed(2);
-      const barWidth     = Math.min(100, (r.z_score || 0) * 25);
-      const barColor     = delayBarColor(r.status);
-      const routeParts   = (r.route_id || "").split(" ");
-      const agencyId     = routeParts[0];
-      const routeNum     = routeParts.slice(1, 3).join(" ");
-      const opName       = OPERATOR_NAMES[agencyId] || agencyId;
-      const displayName  = routeNum
-        ? `${opName === "Dublin Bus" ? "Bus" : opName === "Go-Ahead Ireland" ? "Go-Ahead" : opName} ${routeNum}`
-        : r.route_id;
+      const delayMins  = ((r.current_mean_delay || 0) / 60).toFixed(1);
+      const normalMins = ((r.historical_mean || 180) / 60).toFixed(1);
+      const z          = (r.z_score || 0).toFixed(2);
+      const barWidth   = Math.min(100, Math.abs(r.z_score || 0) * 25);
+      const barColor   = delayBarColor(r.status);
 
       return `
         <tr>
           <td>
-            <div class="route-name">${displayName}</div>
-            <div class="route-op">${opName}</div>
+            <div class="route-name">${r.display_name}</div>
+            <div class="route-op">${OPERATOR_NAMES[r.operator_id] || r.operator_id}</div>
           </td>
           <td>
             <div class="delay-bar">
@@ -568,7 +576,7 @@
           </td>
           <td style="color:#718096">${normalMins} min</td>
           <td class="${zClass(r.z_score || 0)}">${z}</td>
-          <td>${badge(r.status || "UNKNOWN")}</td>
+          <td>${badge(r.status)}</td>
           <td style="color:#718096">${r.record_count || 0}</td>
           <td style="color:#718096">${formatTime(r.updated_at)}</td>
         </tr>
@@ -588,9 +596,9 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       liveData = await res.json();
 
-      document.getElementById("live-loading").style.display  = "none";
-      document.getElementById("live-content").style.display  = "block";
-      document.getElementById("live-error").style.display    = "none";
+      document.getElementById("live-loading").style.display = "none";
+      document.getElementById("live-content").style.display = "block";
+      document.getElementById("live-error").style.display   = "none";
 
       if (liveData.network_summary)  renderNetworkBar(liveData.network_summary);
       if (liveData.operator_summary) renderOperatorCards(liveData.operator_summary);
@@ -611,14 +619,13 @@
       document.getElementById("live-error").style.display   = "block";
       document.getElementById("live-error").textContent =
         "Cannot load live data: " + err.message +
-        " — Data appears once the Lambda serving function has run. " +
-        "Check that the producer is running on EC2.";
+        " — Data appears once the Lambda serving function has run.";
     }
   }
 
   function loadHistorical() {
-    const area   = document.getElementById("hist-area").value;
-    const period = document.getElementById("hist-period").value;
+    const area      = document.getElementById("hist-area").value;
+    const period    = document.getElementById("hist-period").value;
     const areaLabel = area === "all" ? "All Dublin" : area;
 
     document.getElementById("hist-note").style.display    = "none";
@@ -642,12 +649,6 @@
           <div class="label">Query engine</div>
           <div class="value" style="font-size:14px; color:#63b3ed">Amazon Athena</div>
         </div>
-        <div>
-          <div class="label">Status</div>
-          <div class="value" style="font-size:13px; color:#f6ad55">
-            Athena integration complete in Week 4
-          </div>
-        </div>
       `;
 
       const operators = [
@@ -659,8 +660,8 @@
       ];
 
       document.getElementById("hist-operator-cards").innerHTML = operators.map(op => {
-        const diff    = op.on_time_pct - op.historical;
-        const status  = diff >= 0 ? "ON_TIME" : diff > -5 ? "MINOR_DELAY" : "MAJOR_DELAY";
+        const diff   = op.on_time_pct - op.historical;
+        const status = diff >= 0 ? "ON_TIME" : diff > -5 ? "MINOR_DELAY" : "MAJOR_DELAY";
         return `
           <div class="card">
             <div class="card-title">${op.name}</div>
@@ -673,10 +674,10 @@
       }).join("");
 
       document.getElementById("hist-table-body").innerHTML = operators.map(op => {
-        const on_time  = Math.round(op.journeys * op.on_time_pct / 100);
-        const delayed  = op.journeys - on_time;
-        const diff     = (op.on_time_pct - op.historical).toFixed(1);
-        const diffColor = diff >= 0 ? "#68d391" : "#fc8181";
+        const on_time = Math.round(op.journeys * op.on_time_pct / 100);
+        const delayed = op.journeys - on_time;
+        const diff    = (op.on_time_pct - op.historical).toFixed(1);
+        const color   = diff >= 0 ? "#68d391" : "#fc8181";
         return `
           <tr>
             <td>${op.name}</td>
@@ -684,7 +685,7 @@
             <td>${on_time.toLocaleString()} (${op.on_time_pct}%)</td>
             <td>${delayed.toLocaleString()} (${(100 - op.on_time_pct).toFixed(1)}%)</td>
             <td>${op.on_time_pct}%</td>
-            <td style="color:${diffColor}">${diff >= 0 ? "+" : ""}${diff}% vs avg</td>
+            <td style="color:${color}">${diff >= 0 ? "+" : ""}${diff}% vs avg</td>
           </tr>
         `;
       }).join("");

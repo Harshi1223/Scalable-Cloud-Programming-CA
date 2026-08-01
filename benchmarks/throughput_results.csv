@@ -1,0 +1,23 @@
+timestamp,records_per_minute,records_per_second,test_phase,notes
+13:03,12776,213,baseline,Live producer only - normal operation
+13:05,12951,216,baseline,Live producer only - normal operation
+13:07,12758,213,baseline,Live producer only - normal operation
+13:08,12817,214,baseline,Live producer only - normal operation
+13:09,12818,214,baseline,Live producer only - normal operation
+13:12,13137,219,baseline,Live producer only - normal operation
+13:13,13001,217,baseline,Live producer only - normal operation
+13:14,12901,215,baseline,Live producer only - normal operation
+13:20,18243,304,replay_1x,1x replay overlapping with producer
+13:21,23353,389,replay_1x,1x replay burst
+13:24,30314,505,replay_1x,1x replay peak
+13:25,12330,206,replay_1x,1x replay settling
+13:30,25734,429,replay_2x,2x replay starting
+13:32,16500,275,replay_2x,2x replay
+13:33,17110,285,replay_2x,2x replay
+13:35,45122,752,replay_2x,PEAK - 2x replay burst - 75% of Kinesis shard capacity
+13:36,27092,452,replay_2x,2x replay settling
+13:40,31198,520,replay_5x,5x replay burst
+13:41,34065,568,replay_5x,5x replay
+13:43,35961,599,replay_10x,10x replay burst
+13:44,20345,339,replay_10x,10x replay settling
+13:46,12000,200,post_test,Returning to baseline producer only

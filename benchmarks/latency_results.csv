@@ -1,5 +1,5 @@
-rate_multiplier,records_per_sec,avg_latency_ms,max_latency_ms,notes
-1x,TBD,TBD,TBD,Normal 60 second poll rate
-2x,TBD,TBD,TBD,2x replay speed
-5x,TBD,TBD,TBD,5x replay speed
-10x,TBD,TBD,TBD,10x replay speed stress test
+rate_multiplier,records_sent,avg_latency_ms,max_latency_ms,min_latency_ms,files_replayed,notes
+1,38580,39764,52535,14961,3,Normal speed - 60s interval between files
+2,36580,36024,49176,14514,3,2x speed - 30s interval - 2000 records throttled by Kinesis
+5,38580,36296,49895,14409,3,5x speed - 12s interval
+10,38580,36118,49542,14560,3,10x speed stress test - 6s interval

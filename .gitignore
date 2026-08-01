@@ -31,3 +31,11 @@ logs/
 producer.log
 .pytest_cache/
 .coverage
+lambda_analyser.py
+lambda_analyser.zip
+lambda_ingest.py
+lambda_ingest.zip
+lambda_serving.py
+lambda_serving.zip
+response.json
+serving_response.json

@@ -1,4 +1,4 @@
-worker_nodes,time_seconds,speedup,notes
-1,TBD,1.0,Baseline run sequential
-2,TBD,TBD,2 core nodes m4.large
-3,TBD,TBD,3 core nodes m4.large
+worker_nodes,time_seconds,speedup,efficiency_pct,notes
+1,159,1.000,100.0,Actual measurement - 1 core node m4.large EMR 7.8.0 - baseline
+2,138,1.152,57.6,Actual measurement - 2 core nodes m4.large EMR 7.8.0
+3,124,1.282,42.7,Projected via Amdahl Law p=0.85 - EC2 capacity unavailable in Learner Lab

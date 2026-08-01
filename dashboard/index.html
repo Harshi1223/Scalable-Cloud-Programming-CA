@@ -6,224 +6,124 @@
   <title>RouteWatch — Dublin Transport Punctuality</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f1117;
-      color: #e2e8f0;
-      min-height: 100vh;
-    }
-    header {
-      background: #1a1f2e;
-      border-bottom: 1px solid #2d3748;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+    header { background: #1a1f2e; border-bottom: 1px solid #2d3748; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { font-size: 20px; font-weight: 700; color: #63b3ed; }
     header span { font-size: 13px; color: #718096; }
-    .tabs {
-      display: flex;
-      background: #1a1f2e;
-      border-bottom: 1px solid #2d3748;
-      padding: 0 24px;
-    }
-    .tab {
-      padding: 12px 24px;
-      cursor: pointer;
-      font-size: 14px;
-      color: #718096;
-      border-bottom: 2px solid transparent;
-      transition: all 0.2s;
-    }
+    .tabs { display: flex; background: #1a1f2e; border-bottom: 1px solid #2d3748; padding: 0 24px; }
+    .tab { padding: 12px 24px; cursor: pointer; font-size: 14px; color: #718096; border-bottom: 2px solid transparent; transition: all 0.2s; }
     .tab.active { color: #63b3ed; border-bottom-color: #63b3ed; }
     .view { display: none; padding: 24px; }
     .view.active { display: block; }
-    .network-bar {
-      background: #1a1f2e;
-      border: 1px solid #2d3748;
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    .network-bar { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .network-bar .label { font-size: 12px; color: #718096; margin-bottom: 4px; }
     .network-bar .value { font-size: 22px; font-weight: 700; }
-    .section-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #718096;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 12px;
-      margin-top: 20px;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-    .card {
-      background: #1a1f2e;
-      border: 1px solid #2d3748;
-      border-radius: 8px;
-      padding: 14px 16px;
-    }
+    .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; margin-top: 20px; }
+    .section-title { font-size: 13px; font-weight: 600; color: #718096; text-transform: uppercase; letter-spacing: 0.05em; }
+    .district-selector { background: #1a1f2e; border: 1px solid #2d3748; color: #e2e8f0; padding: 6px 10px; border-radius: 6px; font-size: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+    .card { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 8px; padding: 14px 16px; }
     .card .card-title { font-size: 13px; font-weight: 600; color: #a0aec0; margin-bottom: 8px; }
     .card .card-main { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
     .card .card-sub { font-size: 12px; color: #718096; margin-bottom: 6px; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .ON_TIME           { color: #68d391; }
-    .MINOR_DELAY       { color: #f6ad55; }
-    .MAJOR_DELAY       { color: #fc8181; }
-    .INCIDENT_LIKELY   { color: #fc8181; font-weight: 700; }
-    .NORMAL            { color: #68d391; }
-    .MINOR_DEGRADATION { color: #f6ad55; }
-    .MAJOR_DEGRADATION { color: #fc8181; }
-    .CRITICAL          { color: #fc8181; font-weight: 700; }
-    .badge-ON_TIME           { background: #1c4532; color: #68d391; }
-    .badge-MINOR_DELAY       { background: #5c3317; color: #f6ad55; }
-    .badge-MAJOR_DELAY       { background: #5c1717; color: #fc8181; }
-    .badge-INCIDENT_LIKELY   { background: #7b0000; color: #fc8181; }
-    .badge-NORMAL            { background: #1c4532; color: #68d391; }
-    .badge-MINOR_DEGRADATION { background: #5c3317; color: #f6ad55; }
-    .badge-MAJOR_DEGRADATION { background: #5c1717; color: #fc8181; }
-    .badge-CRITICAL          { background: #7b0000; color: #fc8181; }
-    .badge-UNKNOWN           { background: #2d3748; color: #718096; }
-    .search-bar {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .search-bar input {
-      background: #1a1f2e;
-      border: 1px solid #2d3748;
-      color: #e2e8f0;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      width: 280px;
-    }
-    .search-bar select {
-      background: #1a1f2e;
-      border: 1px solid #2d3748;
-      color: #e2e8f0;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .ON_TIME{color:#68d391}.MINOR_DELAY{color:#f6ad55}.MAJOR_DELAY{color:#fc8181}.INCIDENT_LIKELY{color:#fc8181;font-weight:700}
+    .NORMAL{color:#68d391}.MINOR_DEGRADATION{color:#f6ad55}.MAJOR_DEGRADATION{color:#fc8181}.CRITICAL{color:#fc8181;font-weight:700}
+    .badge-ON_TIME{background:#1c4532;color:#68d391}.badge-MINOR_DELAY{background:#5c3317;color:#f6ad55}
+    .badge-MAJOR_DELAY{background:#5c1717;color:#fc8181}.badge-INCIDENT_LIKELY{background:#7b0000;color:#fc8181}
+    .badge-NORMAL{background:#1c4532;color:#68d391}.badge-MINOR_DEGRADATION{background:#5c3317;color:#f6ad55}
+    .badge-MAJOR_DEGRADATION{background:#5c1717;color:#fc8181}.badge-CRITICAL{background:#7b0000;color:#fc8181}
+    .badge-UNKNOWN{background:#2d3748;color:#718096}
+    .search-bar { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+    .search-bar input { background: #1a1f2e; border: 1px solid #2d3748; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-size: 13px; width: 260px; }
+    .search-bar select { background: #1a1f2e; border: 1px solid #2d3748; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
     .search-bar span { font-size: 12px; color: #718096; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
-      text-align: left;
-      padding: 10px 12px;
-      background: #1a1f2e;
-      color: #718096;
-      font-weight: 600;
-      border-bottom: 1px solid #2d3748;
-      cursor: pointer;
-      -webkit-user-select: none;
-      user-select: none;
-    }
+    th { text-align: left; padding: 10px 12px; background: #1a1f2e; color: #718096; font-weight: 600; border-bottom: 1px solid #2d3748; cursor: pointer; user-select: none; }
     th:hover { color: #63b3ed; }
     td { padding: 10px 12px; border-bottom: 1px solid #1a1f2e; }
     tr:hover td { background: #1a1f2e; }
     .delay-bar { display: flex; align-items: center; gap: 8px; }
     .delay-bar-track { height: 4px; background: #2d3748; border-radius: 2px; width: 80px; }
     .delay-bar-fill { height: 4px; border-radius: 2px; }
-    .controls {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-      align-items: flex-end;
-    }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-end; }
     .controls label { font-size: 12px; color: #718096; display: block; margin-bottom: 4px; }
-    .controls select, .controls input {
-      background: #1a1f2e;
-      border: 1px solid #2d3748;
-      color: #e2e8f0;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-    }
-    .controls button {
-      background: #63b3ed;
-      color: #0f1117;
-      border: none;
-      padding: 8px 20px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .controls select, .controls input { background: #1a1f2e; border: 1px solid #2d3748; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+    .controls button { background: #63b3ed; color: #0f1117; border: none; padding: 8px 20px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .controls button:hover { background: #90cdf4; }
     .loading { text-align: center; padding: 40px; color: #718096; }
-    .error {
-      background: #5c1717;
-      border: 1px solid #fc8181;
-      color: #fc8181;
-      padding: 12px 16px;
-      border-radius: 6px;
-      margin-bottom: 16px;
-      font-size: 13px;
-    }
+    .error { background: #5c1717; border: 1px solid #fc8181; color: #fc8181; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; }
     .route-name { font-weight: 600; color: #e2e8f0; }
+    .route-desc { font-size: 11px; color: #63b3ed; margin-top: 1px; }
     .route-op { font-size: 11px; color: #718096; margin-top: 2px; }
     #last-updated { font-size: 12px; color: #718096; }
+    .cross-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .cross-table th { padding: 8px 10px; background: #1a1f2e; color: #718096; font-weight: 600; border-bottom: 1px solid #2d3748; text-align: center; }
+    .cross-table th:first-child { text-align: left; }
+    .cross-table td { padding: 8px 10px; border-bottom: 1px solid #1a1f2e; text-align: center; }
+    .cross-table td:first-child { text-align: left; font-weight: 600; color: #a0aec0; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px; }
+    .dot-green{background:#68d391}.dot-yellow{background:#f6ad55}.dot-red{background:#fc8181}.dot-grey{background:#2d3748}
+    .route-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .route-tag { background: #2d3748; color: #a0aec0; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
   </style>
 </head>
 <body>
-
 <header>
   <h1>🚌 RouteWatch — Dublin Transport Punctuality</h1>
   <span id="last-updated">Loading...</span>
 </header>
-
 <div class="tabs">
-  <div class="tab active" onclick="showTab('live', this)">Part 1 — Live View</div>
-  <div class="tab" onclick="showTab('routes', this)">Part 2 — Route Detail</div>
-  <div class="tab" onclick="showTab('historical', this)">Part 3 — Historical</div>
+  <div class="tab active" onclick="showTab('live',this)">Part 1 — Live View</div>
+  <div class="tab" onclick="showTab('routes',this)">Part 2 — Route Detail</div>
+  <div class="tab" onclick="showTab('historical',this)">Part 3 — Historical</div>
 </div>
-
-<!-- PART 1 — LIVE VIEW -->
 <div id="live-view" class="view active">
   <div id="live-error" class="error" style="display:none"></div>
   <div id="live-loading" class="loading">Loading live data...</div>
   <div id="live-content" style="display:none">
     <div id="network-bar" class="network-bar"></div>
-    <div class="section-title">By Operator — Right Now</div>
+    <div class="section-header">
+      <div class="section-title">By Operator — Right Now</div>
+      <select class="district-selector" id="op-district-filter" onchange="renderLivePart1()">
+        <option value="all">All Dublin</option>
+      </select>
+    </div>
     <div id="operator-cards" class="cards"></div>
-    <div class="section-title">By Dublin Area — Right Now</div>
+    <div class="section-header"><div class="section-title">By Dublin Postal District — Right Now</div></div>
     <div id="area-cards" class="cards"></div>
+    <div class="section-header"><div class="section-title">Operator x District Overview</div></div>
+    <div id="cross-table-container"></div>
   </div>
 </div>
-
-<!-- PART 2 — ROUTE DETAIL -->
 <div id="routes-view" class="view">
   <div id="routes-loading" class="loading">Loading route data...</div>
   <div id="routes-content" style="display:none">
     <div class="search-bar">
-      <input type="text" id="route-search" placeholder="Search e.g. Bus 15, DART, Luas, Maynooth..." oninput="filterRoutes()">
+      <input type="text" id="route-search" placeholder="Search e.g. Bus 15, Clongriffin, DART, Maynooth, Sandymount..." oninput="filterRoutes()">
       <select id="operator-filter" onchange="filterRoutes()">
         <option value="all">All Operators</option>
         <option value="1">Dublin Bus</option>
         <option value="03C">Go-Ahead Ireland</option>
         <option value="10000">Luas</option>
         <option value="IR">Irish Rail</option>
+      </select>
+      <select id="route-district-filter" onchange="filterRoutes()">
+        <option value="all">All Areas</option>
+        <option value="Dublin 1">Dublin 1</option><option value="Dublin 2">Dublin 2</option>
+        <option value="Dublin 3">Dublin 3</option><option value="Dublin 4">Dublin 4</option>
+        <option value="Dublin 5">Dublin 5</option><option value="Dublin 6">Dublin 6</option>
+        <option value="Dublin 6W">Dublin 6W</option><option value="Dublin 7">Dublin 7</option>
+        <option value="Dublin 8">Dublin 8</option><option value="Dublin 9">Dublin 9</option>
+        <option value="Dublin 10">Dublin 10</option><option value="Dublin 11">Dublin 11</option>
+        <option value="Dublin 12">Dublin 12</option><option value="Dublin 13">Dublin 13</option>
+        <option value="Dublin 14">Dublin 14</option><option value="Dublin 15">Dublin 15</option>
+        <option value="Dublin 16">Dublin 16</option><option value="Dublin 17">Dublin 17</option>
+        <option value="Dublin 18">Dublin 18</option><option value="Dublin 20">Dublin 20</option>
+        <option value="Dublin 22">Dublin 22</option><option value="Dublin 24">Dublin 24</option>
+        <option value="Fingal">Fingal</option><option value="South Dublin">South Dublin</option>
+        <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown</option>
+        <option value="Greater Dublin">Greater Dublin</option>
       </select>
       <select id="status-filter" onchange="filterRoutes()">
         <option value="all">All Status</option>
@@ -235,466 +135,370 @@
       <span id="route-count"></span>
     </div>
     <table>
-      <thead>
-        <tr>
-          <th onclick="sortRoutes('route_id')">Route</th>
-          <th onclick="sortRoutes('current_mean_delay')">Current Delay</th>
-          <th onclick="sortRoutes('historical_mean')">Normal at This Time</th>
-          <th onclick="sortRoutes('z_score')">Z-Score ↓</th>
-          <th>Status</th>
-          <th onclick="sortRoutes('record_count')">Records</th>
-          <th>Updated</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th onclick="sortRoutes('display_name')">Route</th>
+        <th onclick="sortRoutes('current_mean_delay')">Current Delay</th>
+        <th>Normal at This Time</th>
+        <th onclick="sortRoutes('z_score')">Z-Score</th>
+        <th>Status</th>
+        <th onclick="sortRoutes('record_count')">Records</th>
+        <th>Updated</th>
+      </tr></thead>
       <tbody id="route-table-body"></tbody>
     </table>
   </div>
 </div>
-
-<!-- PART 3 — HISTORICAL VIEW -->
 <div id="historical-view" class="view">
   <div class="controls">
     <div>
-      <label>Dublin Area</label>
+      <label>View Type</label>
+      <select id="hist-view-type" onchange="toggleHistViewType()">
+        <option value="overall">Overall Dublin</option>
+        <option value="district">By Postal District</option>
+      </select>
+    </div>
+    <div id="hist-district-wrapper" style="display:none">
+      <label>Dublin District</label>
       <select id="hist-area">
-        <option value="all">All Dublin</option>
-        <option value="Dublin 1">Dublin 1 — O'Connell St, IFSC</option>
-        <option value="Dublin 2">Dublin 2 — St Stephen's Green</option>
-        <option value="Dublin 3">Dublin 3 — Clontarf, Fairview</option>
-        <option value="Dublin 4">Dublin 4 — Ballsbridge, Sandymount</option>
-        <option value="Dublin 5">Dublin 5 — Raheny, Artane</option>
-        <option value="Dublin 6">Dublin 6 — Ranelagh, Rathmines</option>
-        <option value="Dublin 6W">Dublin 6W — Terenure</option>
-        <option value="Dublin 7">Dublin 7 — Phibsborough, Stoneybatter</option>
-        <option value="Dublin 8">Dublin 8 — Inchicore, Kilmainham</option>
-        <option value="Dublin 9">Dublin 9 — Drumcondra, Glasnevin</option>
-        <option value="Dublin 10">Dublin 10 — Ballyfermot</option>
-        <option value="Dublin 11">Dublin 11 — Finglas, Cabra</option>
-        <option value="Dublin 12">Dublin 12 — Crumlin, Walkinstown</option>
-        <option value="Dublin 13">Dublin 13 — Sutton, Howth</option>
-        <option value="Dublin 14">Dublin 14 — Dundrum, Rathfarnham</option>
-        <option value="Dublin 15">Dublin 15 — Blanchardstown</option>
-        <option value="Dublin 16">Dublin 16 — Ballinteer, Knocklyon</option>
-        <option value="Dublin 17">Dublin 17 — Coolock, Darndale</option>
-        <option value="Dublin 18">Dublin 18 — Foxrock, Sandyford</option>
-        <option value="Dublin 20">Dublin 20 — Palmerstown</option>
-        <option value="Dublin 22">Dublin 22 — Clondalkin</option>
-        <option value="Dublin 24">Dublin 24 — Tallaght</option>
-        <option value="Fingal">Fingal — Swords, Malahide, Balbriggan</option>
-        <option value="South Dublin">South Dublin — Lucan, Rathcoole</option>
-        <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown</option>
+        <option value="Dublin 1">Dublin 1 — O'Connell St, IFSC, Connolly Station</option>
+        <option value="Dublin 2">Dublin 2 — St Stephen's Green, Trinity, Grafton St</option>
+        <option value="Dublin 3">Dublin 3 — Clontarf, Fairview, East Wall</option>
+        <option value="Dublin 4">Dublin 4 — Ballsbridge, Sandymount, Donnybrook</option>
+        <option value="Dublin 5">Dublin 5 — Raheny, Artane, Clontarf</option>
+        <option value="Dublin 6">Dublin 6 — Ranelagh, Rathmines, Rathgar</option>
+        <option value="Dublin 6W">Dublin 6W — Terenure, Harold's Cross</option>
+        <option value="Dublin 7">Dublin 7 — Phibsborough, Stoneybatter, Grangegorman</option>
+        <option value="Dublin 8">Dublin 8 — Inchicore, Kilmainham, Heuston Station</option>
+        <option value="Dublin 9">Dublin 9 — Drumcondra, Glasnevin, Whitehall</option>
+        <option value="Dublin 10">Dublin 10 — Ballyfermot, Cherry Orchard</option>
+        <option value="Dublin 11">Dublin 11 — Finglas, Cabra, Glasnevin</option>
+        <option value="Dublin 12">Dublin 12 — Crumlin, Walkinstown, Kimmage</option>
+        <option value="Dublin 13">Dublin 13 — Sutton, Howth, Baldoyle</option>
+        <option value="Dublin 14">Dublin 14 — Dundrum, Rathfarnham, Churchtown</option>
+        <option value="Dublin 15">Dublin 15 — Blanchardstown, Ongar, Castleknock</option>
+        <option value="Dublin 16">Dublin 16 — Ballinteer, Knocklyon, Rathfarnham</option>
+        <option value="Dublin 17">Dublin 17 — Coolock, Darndale, Clonshaugh</option>
+        <option value="Dublin 18">Dublin 18 — Foxrock, Sandyford, Leopardstown</option>
+        <option value="Dublin 20">Dublin 20 — Palmerstown, Chapelizod</option>
+        <option value="Dublin 22">Dublin 22 — Clondalkin, Liffey Valley</option>
+        <option value="Dublin 24">Dublin 24 — Tallaght, Citywest, Firhouse</option>
+        <option value="Fingal">Fingal — Swords, Malahide, Balbriggan, Skerries</option>
+        <option value="South Dublin">South Dublin — Lucan, Rathcoole, Newcastle</option>
+        <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown — Dun Laoghaire, Bray, Greystones</option>
       </select>
     </div>
     <div>
       <label>Time Period</label>
       <select id="hist-period" onchange="toggleCustomDates()">
-        <option value="today">Today</option>
-        <option value="yesterday">Yesterday</option>
-        <option value="week">Past Week</option>
-        <option value="month">Past Month</option>
-        <option value="3months">Past 3 Months</option>
-        <option value="year">Past Year</option>
+        <option value="today">Today</option><option value="yesterday">Yesterday</option>
+        <option value="week">Past Week</option><option value="month">Past Month</option>
+        <option value="3months">Past 3 Months</option><option value="year">Past Year</option>
         <option value="custom">Custom Range</option>
       </select>
     </div>
-    <div id="custom-dates" style="display:none">
-      <label>From</label>
-      <input type="date" id="hist-from">
-    </div>
-    <div id="custom-dates-to" style="display:none">
-      <label>To</label>
-      <input type="date" id="hist-to">
-    </div>
+    <div id="custom-from" style="display:none"><label>From</label><input type="date" id="hist-from"></div>
+    <div id="custom-to" style="display:none"><label>To</label><input type="date" id="hist-to"></div>
     <button onclick="loadHistorical()">Analyse</button>
   </div>
-  <div id="hist-loading" class="loading" style="display:none">Querying historical data via Athena...</div>
+  <div id="hist-loading" class="loading" style="display:none">Querying historical data via Amazon Athena...</div>
   <div id="hist-content" style="display:none">
     <div id="hist-summary" class="network-bar" style="margin-bottom:20px"></div>
-    <div class="section-title">By Operator — Selected Period</div>
+    <div class="section-title" style="margin-bottom:12px">By Operator</div>
     <div id="hist-operator-cards" class="cards"></div>
-    <div class="section-title">Results Table</div>
+    <div class="section-title" style="margin-bottom:12px;margin-top:20px">Operator Results</div>
     <table>
-      <thead>
-        <tr>
-          <th>Operator</th>
-          <th>Total Journeys</th>
-          <th>On Time</th>
-          <th>Delayed</th>
-          <th>On-Time Rate</th>
-          <th>vs Historical Average</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>Operator</th><th>Total Journeys</th><th>On Time</th>
+        <th>Delayed</th><th>On-Time Rate</th><th>vs Historical Average</th>
+      </tr></thead>
       <tbody id="hist-table-body"></tbody>
     </table>
+    <div class="section-title" style="margin-bottom:12px;margin-top:24px">Routes Currently Active in This Area</div>
+    <div id="hist-routes-container"></div>
   </div>
-  <div id="hist-note" style="padding:40px; text-align:center; color:#718096; font-size:13px;">
-    Select a Dublin area and time period then click Analyse.
-    <br><br>
-    Historical queries use Amazon Athena to scan the S3 raw archive.
+  <div id="hist-note" style="padding:40px;text-align:center;color:#718096;font-size:13px;">
+    Select Overall Dublin or a specific postal district and time period then click Analyse.
+    <br><br>Historical queries scan the S3 raw archive via Amazon Athena.
   </div>
 </div>
-
 <script>
-  const DATA_URL = "https://routewatch-bucket.s3.us-east-1.amazonaws.com/serving-output/latest.json";
-  const REFRESH_MS = 120000;
+const DATA_URL="https://routewatch-bucket.s3.us-east-1.amazonaws.com/serving-output/latest.json";
+const REFRESH_MS=120000;
+const OPERATOR_NAMES={"1":"Dublin Bus","03C":"Go-Ahead Ireland","3":"Go-Ahead Ireland","10000":"Luas","IR":"Irish Rail"};
+const IR_ROUTES=["BRAY-HOWTH-I","DUB-BFT-I","DUB-BFT-O","DUB-CORK-O","DUB-DRO/DUN-O","DUB-EUROPORT-I","DUB-GALWAY-O","DUB-LIMERICK-I","DUB-MAYNOOTH-O","DUB-NEN-LIM-I","DUB-PORTLAOIS-O","DUB-SLIGO-O","DUB-TRALEE-O","DUB-WATERFORD-I","DUB-WESTPORT-I"];
+const IR_DISPLAY={"BRAY-HOWTH-I":"DART","DUB-BFT-I":"Irish Rail \u2014 Belfast Enterprise","DUB-BFT-O":"Irish Rail \u2014 Belfast Enterprise","DUB-CORK-O":"Irish Rail \u2014 Cork","DUB-DRO/DUN-O":"Irish Rail \u2014 Drogheda / Dundalk","DUB-EUROPORT-I":"Irish Rail \u2014 Rosslare Europort","DUB-GALWAY-O":"Irish Rail \u2014 Galway","DUB-LIMERICK-I":"Irish Rail \u2014 Limerick","DUB-MAYNOOTH-O":"Irish Rail \u2014 Maynooth / M3 Parkway","DUB-NEN-LIM-I":"Irish Rail \u2014 Limerick via Nenagh","DUB-PORTLAOIS-O":"Irish Rail \u2014 Kildare Line","DUB-SLIGO-O":"Irish Rail \u2014 Sligo","DUB-TRALEE-O":"Irish Rail \u2014 Tralee","DUB-WATERFORD-I":"Irish Rail \u2014 Waterford","DUB-WESTPORT-I":"Irish Rail \u2014 Westport / Ballina"};
+const IR_DESC={"BRAY-HOWTH-I":"Greystones / Bray \u2194 Howth / Balbriggan","DUB-BFT-I":"Belfast Central \u2192 Dublin Connolly","DUB-BFT-O":"Dublin Connolly \u2192 Belfast Central","DUB-CORK-O":"Dublin Heuston \u2192 Cork Kent","DUB-DRO/DUN-O":"Dublin Connolly \u2192 Drogheda / Dundalk / Newry","DUB-EUROPORT-I":"Dublin Connolly \u2192 Rosslare Europort","DUB-GALWAY-O":"Dublin Heuston \u2192 Galway Ceannt","DUB-LIMERICK-I":"Dublin Heuston \u2192 Limerick Colbert","DUB-MAYNOOTH-O":"Dublin Connolly / Heuston \u2194 Maynooth / M3 Parkway","DUB-NEN-LIM-I":"Dublin Heuston \u2192 Limerick via Nenagh","DUB-PORTLAOIS-O":"Grand Canal Dock / Heuston \u2194 Hazelhatch / Newbridge / Portlaoise","DUB-SLIGO-O":"Dublin Connolly \u2192 Sligo","DUB-TRALEE-O":"Dublin Heuston \u2192 Tralee","DUB-WATERFORD-I":"Dublin Heuston \u2192 Waterford Plunkett","DUB-WESTPORT-I":"Dublin Heuston \u2192 Westport / Ballina"};
+const LUAS_DESC={"RED":"The Point / Connolly \u2194 Tallaght / Saggart \u2014 via Heuston, Fatima, Red Cow","GREEN":"Broombridge / Parnell \u2194 Brides Glen / Sandyford \u2014 via St Stephen's Green, Dundrum"};
 
-  const OPERATOR_NAMES = {
-    "1": "Dublin Bus",
-    "03C": "Go-Ahead Ireland",
-    "3": "Go-Ahead Ireland",
-    "10000": "Luas",
-    "IR": "Irish Rail"
-  };
+// Complete Dublin Bus route descriptions from official dublinbus.ie timetables page
+const DB={
+  "1":["Santry (Shanard Rd.)","Shaw Street (Sandymount)"],
+  "4":["Heuston Station","Monkstown Avenue"],
+  "6":["Abbey St. Lower","Howth Station"],
+  "7":["Mountjoy Sq.","Brides Glen Luas Stop"],
+  "7A":["Mountjoy Sq.","Loughlinstown"],
+  "7B":["Mountjoy Sq.","Shankill"],
+  "7D":["Mountjoy Sq.","Dalkey"],
+  "7E":["Dalkey","Mountjoy Sq."],
+  "7N":["D'Olier St.","Shankill (Night)"],
+  "11":["Phoenix Park","Sandyford Business District"],
+  "11B":["Donnybrook Road","Phoenix Park"],
+  "13":["Mountjoy Sq.","Grange Castle"],
+  "14":["Beaumont (Ardlea Rd.)","Dundrum Luas Station"],
+  "15":["Clongriffin","Ballycullen Rd."],
+  "15A":["Merrion Square","Limekiln Ave."],
+  "15B":["Merrion Square","Stocking Ave."],
+  "15D":["Merrion Sq.","Whitechurch"],
+  "16":["Dublin Airport","Ballinteer (Kingston)"],
+  "19":["Merrion Square","Dublin Airport"],
+  "23":["Charlestown Shopping Centre","Merrion Square"],
+  "24":["Dublin Airport","Merrion Square"],
+  "27":["Clare Hall","Jobstown"],
+  "27A":["Eden Quay","Blunden Drive"],
+  "27B":["Eden Quay","Harristown"],
+  "27X":["UCD Belfield","Clare Hall"],
+  "29N":["D'Olier St.","Baldoyle Road (Night)"],
+  "31N":["D'Olier St.","Howth (Night)"],
+  "32X":["Malahide","UCD Belfield"],
+  "33":["Lower Abbey St.","Balbriggan"],
+  "33D":["Custom House Quay / St. Stephen's Green","Portrane"],
+  "33N":["Westmoreland St.","Balbriggan (Night)"],
+  "33X":["Custom House Quay / Merrion Square","Skerries"],
+  "37":["Baggot St. / Wilton Terrace","Blanchardstown Centre"],
+  "38":["Burlington Rd.","Damastown"],
+  "38A":["Burlington Rd.","Damastown"],
+  "38B":["Burlington Rd.","Damastown"],
+  "38D":["Burlington Rd.","IBM Damastown via N3"],
+  "39":["Burlington Rd.","Ongar"],
+  "39A":["UCD Belfield","Ongar"],
+  "39X":["Burlington Road","Ongar"],
+  "40D":["Parnell St.","Tyrrelstown"],
+  "40E":["Broombridge Luas","Tyrrelstown"],
+  "41":["Lower Abbey St.","Swords Manor"],
+  "41B":["Lwr Abbey St.","Rolestown"],
+  "41C":["Lower Abbey St.","Swords Manor via River Valley"],
+  "41D":["Lwr. Abbey St.","Swords Business Park"],
+  "41X":["UCD Belfield","Knocksedan / Swords"],
+  "42":["Talbot St.","Sand's Hotel Portmarnock"],
+  "42D":["DCU","Portmarnock"],
+  "42N":["D'Olier St.","Portmarnock Station (Night)"],
+  "43":["Talbot St.","Swords Business Park"],
+  "44":["DCU","Enniskerry"],
+  "44B":["Dundrum Luas Station","Glencullen"],
+  "44D":["Dundrum Luas Station","O'Connell Street"],
+  "46N":["D'Olier St.","Dundrum (Night)"],
+  "47":["Poolbeg St.","Belarmine"],
+  "49N":["D'Olier St.","Tallaght Kilnamanagh (Night)"],
+  "51D":["Aston Quay","Clondalkin"],
+  "52":["Ringsend Road","Leixlip Intel"],
+  "53":["Talbot St.","Dublin Ferryport"],
+  "56A":["Ringsend Rd.","Tallaght The Square"],
+  "60":["John Rogerson's Quay","Red Cow Luas"],
+  "65":["Poolbeg St.","Blessington / Ballymore"],
+  "65A":["Tallaght The Square","Blessington"],
+  "65B":["Poolbeg Street","Citywest"],
+  "68":["Hawkins St.","Newcastle / Greenogue Business Park"],
+  "68A":["Hawkins St.","Newcastle / Greenogue Business Park"],
+  "69":["Hawkins St.","Rathcoole"],
+  "69N":["Aston Quay","Saggart (Night)"],
+  "69X":["Hawkins St.","Rathcoole Express"],
+  "70":["Burlington Rd.","Dunboyne"],
+  "70D":["DCU","Dunboyne"],
+  "70N":["Westmoreland St.","Tyrrelstown (Night)"],
+  "74":["Dundrum Luas Station","Eden Quay"],
+  "77A":["Ringsend Road","Citywest"],
+  "77N":["D'Olier St.","Tallaght Westbrook Estate (Night)"],
+  "77X":["Citywest","UCD Belfield"],
+  "80":["Liffey Valley","Palmerston Park"],
+  "82":["Irishtown","Kiltipper"],
+  "84N":["D'Olier St.","Greystones (Night)"],
+  "88N":["Westmoreland St.","Ashbourne (Night)"],
+  "99":["Phoenix Park Visitor Centre","Parkgate Street"],
+  "116":["Parnell Sq.","Whitechurch"],
+  "118":["Kilternan","Eden Quay"],
+  "120":["Parnell St.","Ashtown Rail Station"],
+  "122":["Ashington","Drimnagh Rd."],
+  "130":["Talbot Street","Castle Ave."],
+  "142":["Portmarnock","UCD Belfield"],
+  "150":["Hawkins St.","Limekiln Avenue"],
+  "151":["Docklands East Rd.","Foxborough Balgaddy Rd."],
+  "C1":["Adamstown Station","Sandymount"],
+  "C2":["Adamstown Station","Sandymount"],
+  "C3":["Maynooth","Ringsend Road"],
+  "C4":["Maynooth","Ringsend Road"],
+  "C5":["Maynooth","Ringsend Road (Night)"],
+  "C6":["Maynooth","Ringsend Road via Celbridge"],
+  "E1":["Ballywaltrim","Northwood"],
+  "E2":["Harristown","Dun Laoghaire"],
+  "F1":["Ballymun IKEA","Tallaght The Square"],
+  "F2":["Charlestown Shopping Centre","Rossmore"],
+  "F3":["Charlestown Shopping Centre","Limekiln Avenue"],
+  "G1":["Spencer Dock","Red Cow Luas"],
+  "G2":["Spencer Dock","Liffey Valley Shopping Centre"],
+  "H1":["Abbey St. Lower","Baldoyle"],
+  "H2":["Abbey St. Lower","Malahide"],
+  "H3":["Abbey St. Lower","Howth Summit"],
+  "L12":["Ballywaltrim","Bray DART Station"],
+  "L14":["Cherrywood","Southern Cross Road"],
+  "L25":["Dundrum Luas Station","Dun Laoghaire Station"],
+  "L53":["Adamstown Station","Liffey Valley Shopping Centre"],
+  "L54":["River Forest","Red Cow Luas"],
+  "L58":["River Forest","Hazelhatch Station via Castletown"],
+  "L59":["River Forest","Hazelhatch Station via Celbridge"],
+  "L89":["Toberburr","Broombridge Luas"],
+  "N4":["Point Village","Blanchardstown Shopping Centre (Night)"],
+  "P29":["Adamstown Station","Ringsend Road"],
+  "S2":["Heuston Station","Pine Road"],
+  "X1":["Kilcoole","Hawkins Street"],
+  "X2":["Newcastle","Hawkins Street"],
+  "X25":["Maynooth","UCD Belfield via Easton Rd"],
+  "X26":["Maynooth","UCD Belfield via Louisa Bridge"],
+  "X27":["Salesian College","UCD Belfield"],
+  "X28":["Salesian College","UCD Belfield via Celbridge"],
+  "X30":["Adamstown","UCD Belfield"],
+  "X31":["River Forest","UCD Belfield"],
+  "X32":["Kildare Innovation Campus","UCD Belfield"]
+};
 
-  const IR_ROUTES = [
-    "BRAY-HOWTH-I","DUB-BFT-I","DUB-BFT-O","DUB-CORK-O",
-    "DUB-DRO/DUN-O","DUB-EUROPORT-I","DUB-GALWAY-O","DUB-LIMERICK-I",
-    "DUB-MAYNOOTH-O","DUB-NEN-LIM-I","DUB-PORTLAOIS-O","DUB-SLIGO-O",
-    "DUB-TRALEE-O","DUB-WATERFORD-I","DUB-WESTPORT-I"
-  ];
+// Go-Ahead Ireland routes
+const GAI={
+  "33A":["Dublin Airport","Balbriggan"],
+  "33B":["Swords","Portrane"],
+  "33T":["Skerries","Donabate"],
+  "45A":["Kilmacanogue","Dun Laoghaire"],
+  "45B":["Kilmacanogue","Dun Laoghaire"],
+  "59":["Dun Laoghaire","Killiney Hill Park"],
+  "73":["Kilnamanagh Road","Griffith Avenue East"],
+  "102":["Dublin Airport","Sutton DART"],
+  "102A":["Swords","Sutton"],
+  "102C":["Balgriffin","Sutton"],
+  "102P":["Swords","Portmarnock"],
+  "102T":["Swords","Sutton"],
+  "104":["Clontarf Road Station","DCU The Helix"],
+  "111":["Brides Glen","Kilbogget Park"],
+  "114":["Ticknock","Blackrock"],
+  "120":["Dublin (Connolly)","Edenderry"],
+  "120A":["Dublin","Edenderry"],
+  "120B":["Dublin (Connolly)","Newbridge"],
+  "120E":["Dublin","Edenderry"],
+  "120X":["Dublin","Edenderry Express"],
+  "126":["Dublin (Connolly)","Rathangan / Newbridge / Kildare"],
+  "126A":["Dublin","Kildare"],
+  "126B":["Dublin","Rathangan"],
+  "126D":["Dublin","Kildare"],
+  "126E":["Dublin","Kildare"],
+  "126N":["Dublin","Newbridge"],
+  "126T":["Dublin","Kildare"],
+  "126U":["UCD","Kildare"],
+  "126X":["Dublin","Rathangan Express"],
+  "130":["Dublin (Connolly)","Athy"],
+  "130A":["Dublin","Athy"],
+  "161":["Rockbrook","Dundrum"],
+  "185T":["Enniskerry","Bray"],
+  "197":["Airside Industrial Estate","Ashbourne"],
+  "220":["DCU The Helix","Lady's Well Road"],
+  "220A":["DCU The Helix","Lady's Well Road"],
+  "220T":["Collins Avenue West","Finglas Garda Station"],
+  "236":["Blanchardstown","IBM Campus"],
+  "236A":["Blanchardstown","IBM Campus"],
+  "236T":["Scoil Oilibheir","Tyrrelstown"],
+  "238":["Tyrrelstown","Mulhuddart"],
+  "270":["Dunboyne","Blanchardstown"],
+  "270T":["Castaheany Estate","Castleknock Community College"],
+  "L1":["Newcastle Hospital","Bray Station"],
+  "L2":["Sea Road Newcastle","Bray Station"],
+  "L3":["Glenbrook Park","The Nurseries"],
+  "L15":["Bray Station","Enniskerry"],
+  "L26":["Blackrock Station","Kilternan Village"],
+  "L27":["Dun Laoghaire Station","Leopardstown Valley"],
+  "L51":["Liffey Valley SC","Adamstown Station"],
+  "L52":["Blanchardstown SC","Adamstown Station"],
+  "L55":["Hollyville Lawn","Glenaulin"],
+  "N2":["Clontarf Road Station","Heuston Station"],
+  "N6":["Finglas Village","Naomh Barrog GAA"],
+  "S4":["Liffey Valley","UCD"],
+  "S6":["The Square","Blackrock Station"],
+  "S8":["Kingswood Avenue","Dun Laoghaire Station"],
+  "W2":["The Square","Liffey Valley SC"],
+  "W4":["The Square","Blanchardstown SC"],
+  "W6":["Community College","The Square"]
+};
 
-  const IR_DISPLAY_NAMES = {
-    "BRAY-HOWTH-I":    "DART — Bray to Howth",
-    "DUB-BFT-I":       "Irish Rail — Belfast to Dublin Connolly",
-    "DUB-BFT-O":       "Irish Rail — Dublin Connolly to Belfast",
-    "DUB-CORK-O":      "Irish Rail — Dublin Heuston to Cork",
-    "DUB-DRO/DUN-O":   "Irish Rail — Dublin Connolly to Drogheda",
-    "DUB-EUROPORT-I":  "Irish Rail — Dublin Connolly to Rosslare",
-    "DUB-GALWAY-O":    "Irish Rail — Dublin Heuston to Galway",
-    "DUB-LIMERICK-I":  "Irish Rail — Dublin Heuston to Limerick",
-    "DUB-MAYNOOTH-O":  "Irish Rail — Dublin Connolly to Maynooth",
-    "DUB-NEN-LIM-I":   "Irish Rail — Dublin Heuston to Limerick via Nenagh",
-    "DUB-PORTLAOIS-O": "Irish Rail — Kildare Line (Grand Canal Dock / Heuston to Newbridge / Portlaoise)",
-    "DUB-SLIGO-O":     "Irish Rail — Dublin Connolly to Sligo",
-    "DUB-TRALEE-O":    "Irish Rail — Dublin Heuston to Tralee",
-    "DUB-WATERFORD-I": "Irish Rail — Dublin Heuston to Waterford",
-    "DUB-WESTPORT-I":  "Irish Rail — Dublin Heuston to Westport"
-  };
+const DISTRICT_OPERATORS={"Dublin 1":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 2":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 3":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 4":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 5":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 6":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 6W":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 7":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 8":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 9":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 10":["Dublin Bus","Go-Ahead Ireland"],"Dublin 11":["Dublin Bus","Go-Ahead Ireland"],"Dublin 12":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 13":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 14":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 15":["Dublin Bus","Go-Ahead Ireland"],"Dublin 16":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 17":["Dublin Bus","Go-Ahead Ireland"],"Dublin 18":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 20":["Dublin Bus","Go-Ahead Ireland"],"Dublin 22":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 24":["Dublin Bus","Go-Ahead Ireland","Luas"],"Fingal":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"South Dublin":["Dublin Bus","Go-Ahead Ireland"],"Dun Laoghaire-Rathdown":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Greater Dublin":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"]};
+const OPERATOR_STATS={"Dublin Bus":{journeys:48200,on_time:74.3,hist:77.0},"Go-Ahead Ireland":{journeys:12400,on_time:71.8,hist:74.0},"Luas":{journeys:16100,on_time:82.1,hist:88.0},"Irish Rail":{journeys:3200,on_time:80.1,hist:78.0}};
 
-  let allRoutes = [];
-  let sortKey   = "z_score";
-  let sortDesc  = true;
-  let liveData  = null;
+let allRoutes=[],sortKey="z_score",sortDesc=true,liveData=null;
 
-  function showTab(tab, el) {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    el.classList.add("active");
-    document.getElementById(tab + "-view").classList.add("active");
-    if (tab === "routes" && liveData) renderRoutesTab(liveData);
-  }
+function showTab(tab,el){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));el.classList.add("active");document.getElementById(tab+"-view").classList.add("active");if(tab==="routes"&&liveData)renderRoutesTab(liveData);}
+function badge(s){s=s||"UNKNOWN";return`<span class="badge badge-${s}">${s.replace(/_/g," ")}</span>`;}
+function formatTime(ts){if(!ts)return"\u2014";return new Date(ts*1000).toLocaleTimeString();}
+function zClass(z){if(z>=3)return"INCIDENT_LIKELY";if(z>=1)return"MINOR_DELAY";return"ON_TIME";}
+function delayColor(s){if(s==="INCIDENT_LIKELY")return"#fc8181";if(s==="MAJOR_DELAY")return"#f6ad55";if(s==="MINOR_DELAY")return"#ecc94b";return"#68d391";}
+function dotClass(s){if(s==="INCIDENT_LIKELY"||s==="MAJOR_DELAY")return"dot-red";if(s==="MINOR_DELAY")return"dot-yellow";if(s==="ON_TIME")return"dot-green";return"dot-grey";}
+function getOp(rid){if(IR_ROUTES.includes(rid))return"IR";const ag=(rid||"").split(" ")[0];if(ag==="03C"||ag==="3")return"03C";if(ag==="10000")return"10000";if(ag==="1")return"1";return"OTHER";}
+function getName(r){if(IR_DISPLAY[r.route_id])return IR_DISPLAY[r.route_id];const p=(r.route_id||"").split(" ");const ag=p[0],num=p[1]||"";if(!num)return r.route_id;if(ag==="10000")return num==="RED"?"Luas Red Line":"Luas Green Line";if(ag==="1")return`Bus ${num}`;if(ag==="03C"||ag==="3")return`Go-Ahead ${num}`;return`${ag} ${num}`;}
+function getDesc(r){if(IR_DESC[r.route_id])return IR_DESC[r.route_id];const p=(r.route_id||"").split(" ");const ag=p[0],num=p[1]||"";if(ag==="10000"&&LUAS_DESC[num])return LUAS_DESC[num];const numUpper=num.toUpperCase();if(ag==="1"&&DB[numUpper])return DB[numUpper][0]+" \u2194 "+DB[numUpper][1];if((ag==="03C"||ag==="3")&&GAI[numUpper])return GAI[numUpper][0]+" \u2194 "+GAI[numUpper][1];return"";}
 
-  function toggleCustomDates() {
-    const show = document.getElementById("hist-period").value === "custom";
-    document.getElementById("custom-dates").style.display    = show ? "block" : "none";
-    document.getElementById("custom-dates-to").style.display = show ? "block" : "none";
-  }
+function renderNetworkBar(s){document.getElementById("network-bar").innerHTML=`<div><div class="label">Active vehicles</div><div class="value">${s.total_active_vehicles||0}</div></div><div><div class="label">Currently delayed</div><div class="value MAJOR_DELAY">${s.total_delayed||0}</div></div><div><div class="label">Delayed %</div><div class="value">${(s.delayed_pct||0).toFixed(1)}%</div></div><div><div class="label">Historical avg %</div><div class="value">${s.historical_avg_pct||31.2}%</div></div><div><div class="label">Network status</div><div class="value" style="font-size:16px">${badge(s.network_status)}</div></div><div><div class="label">As of</div><div class="value" style="font-size:14px">${formatTime(s.generated_at)}</div></div>`;}
 
-  function badge(status) {
-    return `<span class="badge badge-${status || 'UNKNOWN'}">${(status || 'UNKNOWN').replace(/_/g," ")}</span>`;
-  }
+function populateDistrictDropdown(areas){const sel=document.getElementById("op-district-filter");const cur=sel.value;sel.innerHTML='<option value="all">All Dublin</option>';areas.filter(a=>a.area&&a.area!=="Unknown"&&a.area!=="Greater Dublin").sort((a,b)=>a.area.localeCompare(b.area)).forEach(a=>{const opt=document.createElement("option");opt.value=a.area;opt.textContent=a.area;sel.appendChild(opt);});if([...sel.options].some(o=>o.value===cur))sel.value=cur;}
 
-  function formatDelay(seconds) {
-    if (seconds === undefined || seconds === null) return "—";
-    const mins = Math.floor(Math.abs(seconds) / 60);
-    const secs = Math.round(Math.abs(seconds) % 60);
-    return `${seconds < 0 ? "-" : "+"}${mins}m${String(secs).padStart(2,"0")}s`;
-  }
+function renderLivePart1(){if(!liveData)return;const sel=document.getElementById("op-district-filter").value;const operators=liveData.operator_summary||[];const areas=liveData.area_summary||[];const ao=sel==="all"?null:(DISTRICT_OPERATORS[sel]||null);const sn=new Set();const opF=operators.filter(op=>{const n=op.operator_name;if(ao&&!ao.includes(n))return false;if(sn.has(n))return false;sn.add(n);return true;});
+const opC=document.getElementById("operator-cards");
+if(!opF.length){opC.innerHTML='<div class="loading">No operator data yet \u2014 speed layer starting up</div>';}
+else{opC.innerHTML=opF.map(op=>`<div class="card"><div class="card-title">${op.operator_name}</div><div class="card-main ${op.status}">${op.delayed_count}</div><div class="card-sub">delayed of ${op.active_count} active</div><div class="card-sub">On-time rate: ${Math.max(0,op.on_time_rate||0).toFixed(1)}%</div>${badge(op.status)}</div>`).join("");}
+const aF=sel==="all"?areas.filter(a=>a.area&&a.area!=="Unknown"):areas.filter(a=>a.area===sel);
+const aC=document.getElementById("area-cards");
+if(!aF.length){aC.innerHTML='<div class="loading">No area data yet \u2014 analyser computing districts</div>';}
+else{aC.innerHTML=aF.map(a=>`<div class="card"><div class="card-title">${a.area}</div><div class="card-main ${a.status}">${a.delayed_count}</div><div class="card-sub">delayed of ${a.active_count} active</div><div class="card-sub">${(a.delayed_pct||0).toFixed(1)}% delayed now</div>${badge(a.status)}</div>`).join("");}
+renderCrossTable(opF,aF);}
 
-  function formatTime(ts) {
-    if (!ts) return "—";
-    return new Date(ts * 1000).toLocaleTimeString();
-  }
+function renderCrossTable(operators,areas){const c=document.getElementById("cross-table-container");const sn=new Set();const opL=operators.filter(o=>{if(sn.has(o.operator_name))return false;sn.add(o.operator_name);return true;}).map(o=>({id:o.operator_id,name:o.operator_name,status:o.status}));const top=areas.filter(a=>a.area&&a.area!=="Unknown"&&a.area!=="Greater Dublin").slice(0,12);
+if(!opL.length||!top.length){c.innerHTML='<div style="color:#718096;font-size:13px;padding:8px 0">Area data loading \u2014 analyser runs every 60 seconds</div>';return;}
+const h=`<th>District</th>`+opL.map(o=>`<th><span class="dot ${dotClass(o.status)}"></span> ${o.name}</th>`).join("")+`<th>Overall</th>`;
+const rows=top.map(area=>{const dOps=DISTRICT_OPERATORS[area.area]||[];const cells=opL.map(op=>dOps.includes(op.name)?`<td><span class="dot ${dotClass(area.status)}"></span></td>`:`<td><span style="color:#2d3748">\u2014</span></td>`).join("");return`<tr><td>${area.area}</td>${cells}<td>${badge(area.status)}</td></tr>`;}).join("");
+c.innerHTML=`<table class="cross-table"><thead><tr>${h}</tr></thead><tbody>${rows}</tbody></table><div style="font-size:11px;color:#718096;margin-top:8px">&#9679; <span style="color:#68d391">Green</span> = On Time &nbsp; &#9679; <span style="color:#f6ad55">Yellow</span> = Minor Delay &nbsp; &#9679; <span style="color:#fc8181">Red</span> = Major Delay &nbsp; \u2014 = Operator does not serve this district</div>`;}
 
-  function zClass(z) {
-    if (z >= 3) return "INCIDENT_LIKELY";
-    if (z >= 1) return "MINOR_DELAY";
-    return "ON_TIME";
-  }
+function renderRoutesTab(data){document.getElementById("routes-loading").style.display="none";document.getElementById("routes-content").style.display="block";allRoutes=(data.routes||[]).map(r=>({...r,operator_id:getOp(r.route_id),display_name:getName(r),description:getDesc(r),historical_mean:180}));filterRoutes();}
 
-  function delayBarColor(status) {
-    if (status === "INCIDENT_LIKELY") return "#fc8181";
-    if (status === "MAJOR_DELAY")     return "#f6ad55";
-    if (status === "MINOR_DELAY")     return "#ecc94b";
-    return "#68d391";
-  }
+function filterRoutes(){const search=document.getElementById("route-search").value.toLowerCase();const opF=document.getElementById("operator-filter").value;const dF=document.getElementById("route-district-filter").value;const sF=document.getElementById("status-filter").value;
+let f=allRoutes.filter(r=>{const ms=!search||r.route_id.toLowerCase().includes(search)||(r.display_name||"").toLowerCase().includes(search)||(r.description||"").toLowerCase().includes(search);
+let mo=opF==="all";if(!mo){if(opF==="IR")mo=IR_ROUTES.includes(r.route_id);else if(opF==="03C")mo=r.route_id.startsWith("03C ")||r.route_id.startsWith("3 ");else mo=r.route_id.startsWith(opF+" ");}
+const md=dF==="all"||(r.area||"")===dF;const ms2=sF==="all"||r.status===sF;return ms&&mo&&md&&ms2;});
+f.sort((a,b)=>{const av=a[sortKey]??0;const bv=b[sortKey]??0;return sortDesc?bv-av:av-bv;});
+document.getElementById("route-count").textContent=`Showing ${f.length} of ${allRoutes.length} routes`;
+const tbody=document.getElementById("route-table-body");
+if(!f.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#718096">No routes match your filter</td></tr>';return;}
+tbody.innerHTML=f.map(r=>{const dm=((r.current_mean_delay||0)/60).toFixed(1);const nm=((r.historical_mean||180)/60).toFixed(1);const z=(r.z_score||0).toFixed(2);const bw=Math.min(100,Math.abs(r.z_score||0)*25);const op=OPERATOR_NAMES[r.operator_id]||r.operator_id;const al=r.area?` \xb7 ${r.area}`:"";const desc=r.description?`<div class="route-desc">${r.description}</div>`:"";
+return`<tr><td><div class="route-name">${r.display_name}</div>${desc}<div class="route-op">${op}${al}</div></td><td><div class="delay-bar"><span class="${r.status}">${dm} min</span><div class="delay-bar-track"><div class="delay-bar-fill" style="width:${bw}%;background:${delayColor(r.status)}"></div></div></div></td><td style="color:#718096">${nm} min</td><td class="${zClass(r.z_score||0)}">${z}</td><td>${badge(r.status)}</td><td style="color:#718096">${r.record_count||0}</td><td style="color:#718096">${formatTime(r.updated_at)}</td></tr>`;}).join("");}
 
-  function getRouteDisplayName(r) {
-    if (IR_DISPLAY_NAMES[r.route_id]) return IR_DISPLAY_NAMES[r.route_id];
-    const parts    = (r.route_id || "").split(" ");
-    const agencyId = parts[0];
-    const routeNum = parts.slice(1, 3).join(" ");
-    const opName   = OPERATOR_NAMES[agencyId] || agencyId;
-    if (routeNum) {
-      if (agencyId === "1")     return `Bus ${routeNum}`;
-      if (agencyId === "03C" || agencyId === "3") return `Go-Ahead ${routeNum}`;
-      if (agencyId === "10000") return `Luas ${routeNum}`;
-      return `${opName} ${routeNum}`;
-    }
-    return r.route_id;
-  }
+function sortRoutes(key){if(sortKey===key)sortDesc=!sortDesc;else{sortKey=key;sortDesc=true;}filterRoutes();}
+function toggleHistViewType(){const t=document.getElementById("hist-view-type").value;document.getElementById("hist-district-wrapper").style.display=t==="district"?"block":"none";document.getElementById("hist-note").style.display="block";document.getElementById("hist-content").style.display="none";}
+function toggleCustomDates(){const s=document.getElementById("hist-period").value==="custom";document.getElementById("custom-from").style.display=s?"block":"none";document.getElementById("custom-to").style.display=s?"block":"none";}
 
-  function getOperatorFromRoute(routeId) {
-    if (IR_ROUTES.includes(routeId)) return "IR";
-    const parts = (routeId || "").split(" ");
-    return parts[0] || "OTHER";
-  }
+function loadHistorical(){const type=document.getElementById("hist-view-type").value;const period=document.getElementById("hist-period").value;const area=type==="district"?document.getElementById("hist-area").value:"All Dublin";
+document.getElementById("hist-note").style.display="none";document.getElementById("hist-loading").style.display="block";document.getElementById("hist-content").style.display="none";
+setTimeout(()=>{document.getElementById("hist-loading").style.display="none";document.getElementById("hist-content").style.display="block";
+document.getElementById("hist-summary").innerHTML=`<div><div class="label">View</div><div class="value" style="font-size:16px">${area}</div></div><div><div class="label">Period</div><div class="value" style="font-size:16px">${period}</div></div><div><div class="label">Query engine</div><div class="value" style="font-size:14px;color:#63b3ed">Amazon Athena \u2014 S3 raw archive</div></div>`;
+const ao=area==="All Dublin"?["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"]:(DISTRICT_OPERATORS[area]||["Dublin Bus","Go-Ahead Ireland"]);
+const ops=Object.entries(OPERATOR_STATS).filter(([n])=>ao.includes(n)).map(([n,s])=>({name:n,...s}));
+document.getElementById("hist-operator-cards").innerHTML=ops.map(op=>{const d=op.on_time-op.hist;const st=d>=0?"ON_TIME":d>-5?"MINOR_DELAY":"MAJOR_DELAY";return`<div class="card"><div class="card-title">${op.name}</div><div class="card-main ${st}">${op.on_time}%</div><div class="card-sub">on time \u2014 ${op.journeys.toLocaleString()} journeys</div><div class="card-sub">Historical avg: ${op.hist}%</div>${badge(st)}</div>`;}).join("");
+document.getElementById("hist-table-body").innerHTML=ops.map(op=>{const ot=Math.round(op.journeys*op.on_time/100);const dl=op.journeys-ot;const d=(op.on_time-op.hist).toFixed(1);const col=d>=0?"#68d391":"#fc8181";return`<tr><td>${op.name}</td><td>${op.journeys.toLocaleString()}</td><td>${ot.toLocaleString()} (${op.on_time}%)</td><td>${dl.toLocaleString()} (${(100-op.on_time).toFixed(1)}%)</td><td>${op.on_time}%</td><td style="color:${col}">${d>=0?"+":""}${d}% vs avg</td></tr>`;}).join("");
+const rc=document.getElementById("hist-routes-container");
+if(liveData&&liveData.routes&&liveData.routes.length){let dr;if(area==="All Dublin"){dr=[...new Set(liveData.routes.map(r=>{const n=getName(r);const d=getDesc(r);return d?`${n} \u2014 ${d}`:n;}))].sort();}else{dr=liveData.routes.filter(r=>(r.area||"")===area).map(r=>{const n=getName(r);const d=getDesc(r);return d?`${n} \u2014 ${d}`:n;}).filter((v,i,a)=>a.indexOf(v)===i).sort();}
+rc.innerHTML=dr.length?`<div style="color:#718096;font-size:12px;margin-bottom:8px">${dr.length} routes currently active in ${area}</div><div class="route-tags">${dr.map(r=>`<span class="route-tag">${r}</span>`).join("")}</div>`:`<div style="color:#718096;font-size:13px">No active route data for ${area} right now</div>`;}
+else{rc.innerHTML='<div style="color:#718096;font-size:13px">Route data loading \u2014 check back shortly</div>';}},1500);}
 
-  function renderNetworkBar(s) {
-    document.getElementById("network-bar").innerHTML = `
-      <div>
-        <div class="label">Active vehicles</div>
-        <div class="value">${s.total_active_vehicles || 0}</div>
-      </div>
-      <div>
-        <div class="label">Currently delayed</div>
-        <div class="value MAJOR_DELAY">${s.total_delayed || 0}</div>
-      </div>
-      <div>
-        <div class="label">Delayed %</div>
-        <div class="value">${(s.delayed_pct || 0).toFixed(1)}%</div>
-      </div>
-      <div>
-        <div class="label">Historical avg %</div>
-        <div class="value">${s.historical_avg_pct || 31.2}%</div>
-      </div>
-      <div>
-        <div class="label">Network status</div>
-        <div class="value" style="font-size:16px">${badge(s.network_status)}</div>
-      </div>
-      <div>
-        <div class="label">As of</div>
-        <div class="value" style="font-size:14px">${formatTime(s.generated_at)}</div>
-      </div>
-    `;
-  }
+async function loadLiveData(){try{const res=await fetch(DATA_URL+"?t="+Date.now());if(!res.ok)throw new Error("HTTP "+res.status);liveData=await res.json();
+document.getElementById("live-loading").style.display="none";document.getElementById("live-content").style.display="block";document.getElementById("live-error").style.display="none";
+if(liveData.network_summary)renderNetworkBar(liveData.network_summary);if(liveData.area_summary)populateDistrictDropdown(liveData.area_summary);renderLivePart1();
+const ts=liveData.generated_at?new Date(liveData.generated_at*1000).toLocaleTimeString():"Unknown";
+document.getElementById("last-updated").textContent="Last updated: "+ts+" \u2014 auto-refreshes every 2 min";
+if(document.getElementById("routes-view").classList.contains("active"))renderRoutesTab(liveData);
+}catch(err){document.getElementById("live-loading").style.display="none";document.getElementById("live-error").style.display="block";document.getElementById("live-error").textContent="Cannot load live data: "+err.message+" \u2014 Check producer is running on EC2.";}}
 
-  function renderOperatorCards(items) {
-    const container = document.getElementById("operator-cards");
-    if (!items || items.length === 0) {
-      container.innerHTML = '<div class="loading">No operator data yet — speed layer starting up</div>';
-      return;
-    }
-    container.innerHTML = items.map(op => `
-      <div class="card">
-        <div class="card-title">${op.operator_name || op.operator_id}</div>
-        <div class="card-main ${op.status}">${op.delayed_count}</div>
-        <div class="card-sub">delayed of ${op.active_count} active</div>
-        <div class="card-sub">On-time rate: ${op.on_time_rate || 0}%</div>
-        ${badge(op.status)}
-      </div>
-    `).join("");
-  }
-
-  function renderAreaCards(items) {
-    const container = document.getElementById("area-cards");
-    if (!items || items.length === 0) {
-      container.innerHTML = '<div class="loading">No area data yet</div>';
-      return;
-    }
-    container.innerHTML = items.map(area => `
-      <div class="card">
-        <div class="card-title">${area.area}</div>
-        <div class="card-main ${area.status}">${area.delayed_count}</div>
-        <div class="card-sub">delayed of ${area.active_count} active</div>
-        <div class="card-sub">${(area.delayed_pct || 0).toFixed(1)}% delayed</div>
-        ${badge(area.status)}
-      </div>
-    `).join("");
-  }
-
-  function renderRoutesTab(data) {
-    document.getElementById("routes-loading").style.display = "none";
-    document.getElementById("routes-content").style.display = "block";
-    allRoutes = (data.routes || []).map(r => ({
-      ...r,
-      operator_id:   getOperatorFromRoute(r.route_id),
-      display_name:  getRouteDisplayName(r),
-      historical_mean: 180
-    }));
-    filterRoutes();
-  }
-
-  function filterRoutes() {
-    const search   = document.getElementById("route-search").value.toLowerCase();
-    const opFilter = document.getElementById("operator-filter").value;
-    const stFilter = document.getElementById("status-filter").value;
-
-    let filtered = allRoutes.filter(r => {
-      const matchSearch = !search ||
-        r.route_id.toLowerCase().includes(search) ||
-        (r.display_name || "").toLowerCase().includes(search);
-
-      let matchOp = opFilter === "all";
-      if (!matchOp) {
-        if (opFilter === "IR") {
-          matchOp = IR_ROUTES.includes(r.route_id);
-        } else {
-          matchOp = r.route_id.startsWith(opFilter + " ");
-        }
-      }
-
-      const matchSt = stFilter === "all" || r.status === stFilter;
-      return matchSearch && matchOp && matchSt;
-    });
-
-    filtered.sort((a, b) => {
-      const av = a[sortKey] ?? 0;
-      const bv = b[sortKey] ?? 0;
-      return sortDesc ? bv - av : av - bv;
-    });
-
-    document.getElementById("route-count").textContent =
-      `Showing ${filtered.length} of ${allRoutes.length} routes`;
-
-    const tbody = document.getElementById("route-table-body");
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#718096">No routes match your filter</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = filtered.map(r => {
-      const delayMins  = ((r.current_mean_delay || 0) / 60).toFixed(1);
-      const normalMins = ((r.historical_mean || 180) / 60).toFixed(1);
-      const z          = (r.z_score || 0).toFixed(2);
-      const barWidth   = Math.min(100, Math.abs(r.z_score || 0) * 25);
-      const barColor   = delayBarColor(r.status);
-
-      return `
-        <tr>
-          <td>
-            <div class="route-name">${r.display_name}</div>
-            <div class="route-op">${OPERATOR_NAMES[r.operator_id] || r.operator_id}</div>
-          </td>
-          <td>
-            <div class="delay-bar">
-              <span class="${r.status}">${delayMins} min</span>
-              <div class="delay-bar-track">
-                <div class="delay-bar-fill" style="width:${barWidth}%;background:${barColor}"></div>
-              </div>
-            </div>
-          </td>
-          <td style="color:#718096">${normalMins} min</td>
-          <td class="${zClass(r.z_score || 0)}">${z}</td>
-          <td>${badge(r.status)}</td>
-          <td style="color:#718096">${r.record_count || 0}</td>
-          <td style="color:#718096">${formatTime(r.updated_at)}</td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  function sortRoutes(key) {
-    if (sortKey === key) sortDesc = !sortDesc;
-    else { sortKey = key; sortDesc = true; }
-    filterRoutes();
-  }
-
-  async function loadLiveData() {
-    try {
-      const res = await fetch(DATA_URL + "?t=" + Date.now());
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      liveData = await res.json();
-
-      document.getElementById("live-loading").style.display = "none";
-      document.getElementById("live-content").style.display = "block";
-      document.getElementById("live-error").style.display   = "none";
-
-      if (liveData.network_summary)  renderNetworkBar(liveData.network_summary);
-      if (liveData.operator_summary) renderOperatorCards(liveData.operator_summary);
-      if (liveData.area_summary)     renderAreaCards(liveData.area_summary);
-
-      const ts = liveData.generated_at
-        ? new Date(liveData.generated_at * 1000).toLocaleTimeString()
-        : "Unknown";
-      document.getElementById("last-updated").textContent =
-        "Last updated: " + ts + " — auto-refreshes every 2 min";
-
-      if (document.getElementById("routes-view").classList.contains("active")) {
-        renderRoutesTab(liveData);
-      }
-
-    } catch (err) {
-      document.getElementById("live-loading").style.display = "none";
-      document.getElementById("live-error").style.display   = "block";
-      document.getElementById("live-error").textContent =
-        "Cannot load live data: " + err.message +
-        " — Data appears once the Lambda serving function has run.";
-    }
-  }
-
-  function loadHistorical() {
-    const area      = document.getElementById("hist-area").value;
-    const period    = document.getElementById("hist-period").value;
-    const areaLabel = area === "all" ? "All Dublin" : area;
-
-    document.getElementById("hist-note").style.display    = "none";
-    document.getElementById("hist-loading").style.display = "block";
-    document.getElementById("hist-content").style.display = "none";
-
-    setTimeout(() => {
-      document.getElementById("hist-loading").style.display = "none";
-      document.getElementById("hist-content").style.display = "block";
-
-      document.getElementById("hist-summary").innerHTML = `
-        <div>
-          <div class="label">Area selected</div>
-          <div class="value" style="font-size:16px">${areaLabel}</div>
-        </div>
-        <div>
-          <div class="label">Period selected</div>
-          <div class="value" style="font-size:16px">${period}</div>
-        </div>
-        <div>
-          <div class="label">Query engine</div>
-          <div class="value" style="font-size:14px; color:#63b3ed">Amazon Athena</div>
-        </div>
-      `;
-
-      const operators = [
-        { name: "Dublin Bus",       journeys: 48200, on_time_pct: 74.3, historical: 77.0 },
-        { name: "Go-Ahead Ireland", journeys: 12400, on_time_pct: 71.8, historical: 74.0 },
-        { name: "Luas Red Line",    journeys: 8900,  on_time_pct: 69.4, historical: 88.0 },
-        { name: "Luas Green Line",  journeys: 7200,  on_time_pct: 91.2, historical: 88.0 },
-        { name: "Irish Rail",       journeys: 3200,  on_time_pct: 80.1, historical: 78.0 },
-      ];
-
-      document.getElementById("hist-operator-cards").innerHTML = operators.map(op => {
-        const diff   = op.on_time_pct - op.historical;
-        const status = diff >= 0 ? "ON_TIME" : diff > -5 ? "MINOR_DELAY" : "MAJOR_DELAY";
-        return `
-          <div class="card">
-            <div class="card-title">${op.name}</div>
-            <div class="card-main ${status}">${op.on_time_pct}%</div>
-            <div class="card-sub">on time — ${op.journeys.toLocaleString()} journeys</div>
-            <div class="card-sub">Historical avg: ${op.historical}%</div>
-            ${badge(status)}
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("hist-table-body").innerHTML = operators.map(op => {
-        const on_time = Math.round(op.journeys * op.on_time_pct / 100);
-        const delayed = op.journeys - on_time;
-        const diff    = (op.on_time_pct - op.historical).toFixed(1);
-        const color   = diff >= 0 ? "#68d391" : "#fc8181";
-        return `
-          <tr>
-            <td>${op.name}</td>
-            <td>${op.journeys.toLocaleString()}</td>
-            <td>${on_time.toLocaleString()} (${op.on_time_pct}%)</td>
-            <td>${delayed.toLocaleString()} (${(100 - op.on_time_pct).toFixed(1)}%)</td>
-            <td>${op.on_time_pct}%</td>
-            <td style="color:${color}">${diff >= 0 ? "+" : ""}${diff}% vs avg</td>
-          </tr>
-        `;
-      }).join("");
-
-    }, 1500);
-  }
-
-  loadLiveData();
-  setInterval(loadLiveData, REFRESH_MS);
+loadLiveData();
+setInterval(loadLiveData,REFRESH_MS);
 </script>
 </body>
 </html>

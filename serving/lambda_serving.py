@@ -1,3 +1,10 @@
+"""
+RouteWatch — Lambda Serving Function
+Reads speed-output, operator-status, area-status from DynamoDB.
+Writes unified latest.json to S3 every 5 minutes.
+Includes all_areas per route for multi-district dashboard filtering.
+"""
+
 import json
 import time
 import logging
@@ -8,12 +15,13 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 dynamo             = boto3.resource("dynamodb", region_name="us-east-1")
-s3_client          = boto3.client("s3", region_name="us-east-1")
+s3_client          = boto3.client("s3",         region_name="us-east-1")
 speed_output_table = dynamo.Table("routewatch-speed-output")
 operator_table     = dynamo.Table("routewatch-operator-status")
 area_table         = dynamo.Table("routewatch-area-status")
-S3_BUCKET          = "routewatch-bucket"
-OUTPUT_KEY         = "serving-output/latest.json"
+
+S3_BUCKET  = "routewatch-bucket"
+OUTPUT_KEY = "serving-output/latest.json"
 
 OPERATOR_NAMES = {
     "1":"Dublin Bus","03C":"Go-Ahead Ireland",
@@ -107,16 +115,23 @@ def build_area_summary(items):
 def build_route_summary(items):
     summary = []
     for item in items:
+        area      = str(item.get("area", "Greater Dublin"))
+        all_areas = list(item.get("all_areas", [area]))
+        if not all_areas:
+            all_areas = [area]
         summary.append({
-            "route_id":           str(item.get("route_id",           "")),
-            "current_mean_delay": float(item.get("current_mean_delay", 0)),
-            "z_score":            float(item.get("z_score",            0)),
-            "status":             str(item.get("status",        "UNKNOWN")),
-            "record_count":       int(item.get("record_count",         0)),
-            "hour_of_day":        int(item.get("hour_of_day",          0)),
-            "day_of_week":        int(item.get("day_of_week",          0)),
-            "area":               str(item.get("area",      "Greater Dublin")),
-            "updated_at":         int(item.get("updated_at",           0)),
+            "route_id":           str(item.get("route_id",            "")),
+            "current_mean_delay": float(item.get("current_mean_delay",  0)),
+            "historical_mean":    float(item.get("historical_mean",   180)),
+            "historical_stddev":  float(item.get("historical_stddev",  90)),
+            "z_score":            float(item.get("z_score",             0)),
+            "status":             str(item.get("status",         "UNKNOWN")),
+            "record_count":       int(item.get("record_count",          0)),
+            "hour_of_day":        int(item.get("hour_of_day",           0)),
+            "day_of_week":        int(item.get("day_of_week",           0)),
+            "area":               area,
+            "all_areas":          all_areas,
+            "updated_at":         int(item.get("updated_at",            0)),
         })
     return sorted(summary, key=lambda x: x["z_score"], reverse=True)
 
@@ -144,7 +159,7 @@ def lambda_handler(_event, _context):
         Body=body.encode("utf-8"),
         ContentType="application/json",
     )
-    logger.info("Written %d bytes", len(body))
+    logger.info("Written %d bytes to s3://%s/%s", len(body), S3_BUCKET, OUTPUT_KEY)
     return {
         "statusCode":    200,
         "bytes_written": len(body),

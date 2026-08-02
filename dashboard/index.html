@@ -39,7 +39,7 @@
     .search-bar select { background: #1a1f2e; border: 1px solid #2d3748; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
     .search-bar span { font-size: 12px; color: #718096; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; padding: 10px 12px; background: #1a1f2e; color: #718096; font-weight: 600; border-bottom: 1px solid #2d3748; cursor: pointer; user-select: none; }
+    th { text-align: left; padding: 10px 12px; background: #1a1f2e; color: #718096; font-weight: 600; border-bottom: 1px solid #2d3748; cursor: pointer; -webkit-user-select: none; user-select: none; }
     th:hover { color: #63b3ed; }
     td { padding: 10px 12px; border-bottom: 1px solid #1a1f2e; }
     tr:hover td { background: #1a1f2e; }
@@ -74,9 +74,9 @@
   <span id="last-updated">Loading...</span>
 </header>
 <div class="tabs">
-  <div class="tab active" onclick="showTab('live',this)">Part 1 — Live View</div>
-  <div class="tab" onclick="showTab('routes',this)">Part 2 — Route Detail</div>
-  <div class="tab" onclick="showTab('historical',this)">Part 3 — Historical</div>
+  <div class="tab active" role="button" tabindex="0" onclick="showTab('live',this)" onkeypress="showTab('live',this)">Part 1 — Live View</div>
+  <div class="tab" role="button" tabindex="0" onclick="showTab('routes',this)" onkeypress="showTab('routes',this)">Part 2 — Route Detail</div>
+  <div class="tab" role="button" tabindex="0" onclick="showTab('historical',this)" onkeypress="showTab('historical',this)">Part 3 — Historical</div>
 </div>
 <div id="live-view" class="view active">
   <div id="live-error" class="error" style="display:none"></div>
@@ -85,7 +85,7 @@
     <div id="network-bar" class="network-bar"></div>
     <div class="section-header">
       <div class="section-title">By Operator — Right Now</div>
-      <select class="district-selector" id="op-district-filter" onchange="renderLivePart1()">
+      <select class="district-selector" id="op-district-filter" aria-label="Filter by district" onchange="renderLivePart1()">
         <option value="all">All Dublin</option>
       </select>
     </div>
@@ -100,22 +100,22 @@
   <div id="routes-loading" class="loading">Loading route data...</div>
   <div id="routes-content" style="display:none">
     <div class="search-bar">
-      <input type="text" id="route-search" placeholder="Search e.g. Bus 15, Clongriffin, DART, Maynooth, Sandymount..." oninput="filterRoutes()">
-      <select id="operator-filter" onchange="filterRoutes()">
+      <input type="text" id="route-search" aria-label="Search routes" placeholder="Search e.g. Bus 15, Clongriffin, DART, Maynooth, Sandymount..." oninput="filterRoutes()">
+      <select id="operator-filter" aria-label="Filter by operator" onchange="filterRoutes()">
         <option value="all">All Operators</option>
         <option value="1">Dublin Bus</option>
         <option value="03C">Go-Ahead Ireland</option>
         <option value="10000">Luas</option>
         <option value="IR">Irish Rail</option>
       </select>
-      <select id="route-district-filter" onchange="filterRoutes()">
+      <select id="route-district-filter" aria-label="Filter by district" onchange="filterRoutes()">
         <option value="all">All Areas</option>
         <option value="Dublin 1">Dublin 1</option><option value="Dublin 2">Dublin 2</option>
         <option value="Dublin 3">Dublin 3</option><option value="Dublin 4">Dublin 4</option>
         <option value="Dublin 5">Dublin 5</option><option value="Dublin 6">Dublin 6</option>
         <option value="Dublin 6W">Dublin 6W</option><option value="Dublin 7">Dublin 7</option>
         <option value="Dublin 8">Dublin 8</option><option value="Dublin 9">Dublin 9</option>
-        <option value="Dublin 10">Dublin 10</option><option value="Dublin 11">Dublin 11</option>
+        <option value="Dublin 10">Dublin 10</option><option value="Dublin 11">Dublin 11 — Finglas, Charlestown SC</option>
         <option value="Dublin 12">Dublin 12</option><option value="Dublin 13">Dublin 13</option>
         <option value="Dublin 14">Dublin 14</option><option value="Dublin 15">Dublin 15</option>
         <option value="Dublin 16">Dublin 16</option><option value="Dublin 17">Dublin 17</option>
@@ -125,7 +125,7 @@
         <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown</option>
         <option value="Greater Dublin">Greater Dublin</option>
       </select>
-      <select id="status-filter" onchange="filterRoutes()">
+      <select id="status-filter" aria-label="Filter by status" onchange="filterRoutes()">
         <option value="all">All Status</option>
         <option value="INCIDENT_LIKELY">Incident Likely</option>
         <option value="MAJOR_DELAY">Major Delay</option>
@@ -136,12 +136,12 @@
     </div>
     <table>
       <thead><tr>
-        <th onclick="sortRoutes('display_name')">Route</th>
-        <th onclick="sortRoutes('current_mean_delay')">Current Delay</th>
+        <th onclick="sortRoutes('display_name')" onkeypress="sortRoutes('display_name')">Route</th>
+        <th onclick="sortRoutes('current_mean_delay')" onkeypress="sortRoutes('current_mean_delay')">Current Delay</th>
         <th>Normal at This Time</th>
-        <th onclick="sortRoutes('z_score')">Z-Score</th>
+        <th onclick="sortRoutes('z_score')" onkeypress="sortRoutes('z_score')">Z-Score</th>
         <th>Status</th>
-        <th onclick="sortRoutes('record_count')">Records</th>
+        <th onclick="sortRoutes('record_count')" onkeypress="sortRoutes('record_count')">Records</th>
         <th>Updated</th>
       </tr></thead>
       <tbody id="route-table-body"></tbody>
@@ -152,52 +152,52 @@
   <div class="controls">
     <div>
       <label>View Type</label>
-      <select id="hist-view-type" onchange="toggleHistViewType()">
+      <select id="hist-view-type" aria-label="Select view type" onchange="toggleHistViewType()">
         <option value="overall">Overall Dublin</option>
         <option value="district">By Postal District</option>
       </select>
     </div>
     <div id="hist-district-wrapper" style="display:none">
       <label>Dublin District</label>
-      <select id="hist-area">
-        <option value="Dublin 1">Dublin 1 — O'Connell St, IFSC, Connolly Station</option>
-        <option value="Dublin 2">Dublin 2 — St Stephen's Green, Trinity, Grafton St</option>
-        <option value="Dublin 3">Dublin 3 — Clontarf, Fairview, East Wall</option>
-        <option value="Dublin 4">Dublin 4 — Ballsbridge, Sandymount, Donnybrook</option>
-        <option value="Dublin 5">Dublin 5 — Raheny, Artane, Clontarf</option>
-        <option value="Dublin 6">Dublin 6 — Ranelagh, Rathmines, Rathgar</option>
-        <option value="Dublin 6W">Dublin 6W — Terenure, Harold's Cross</option>
-        <option value="Dublin 7">Dublin 7 — Phibsborough, Stoneybatter, Grangegorman</option>
-        <option value="Dublin 8">Dublin 8 — Inchicore, Kilmainham, Heuston Station</option>
-        <option value="Dublin 9">Dublin 9 — Drumcondra, Glasnevin, Whitehall</option>
-        <option value="Dublin 10">Dublin 10 — Ballyfermot, Cherry Orchard</option>
-        <option value="Dublin 11">Dublin 11 — Finglas, Cabra, Glasnevin</option>
-        <option value="Dublin 12">Dublin 12 — Crumlin, Walkinstown, Kimmage</option>
-        <option value="Dublin 13">Dublin 13 — Sutton, Howth, Baldoyle</option>
-        <option value="Dublin 14">Dublin 14 — Dundrum, Rathfarnham, Churchtown</option>
-        <option value="Dublin 15">Dublin 15 — Blanchardstown, Ongar, Castleknock</option>
-        <option value="Dublin 16">Dublin 16 — Ballinteer, Knocklyon, Rathfarnham</option>
-        <option value="Dublin 17">Dublin 17 — Coolock, Darndale, Clonshaugh</option>
-        <option value="Dublin 18">Dublin 18 — Foxrock, Sandyford, Leopardstown</option>
-        <option value="Dublin 20">Dublin 20 — Palmerstown, Chapelizod</option>
-        <option value="Dublin 22">Dublin 22 — Clondalkin, Liffey Valley</option>
-        <option value="Dublin 24">Dublin 24 — Tallaght, Citywest, Firhouse</option>
-        <option value="Fingal">Fingal — Swords, Malahide, Balbriggan, Skerries</option>
-        <option value="South Dublin">South Dublin — Lucan, Rathcoole, Newcastle</option>
-        <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown — Dun Laoghaire, Bray, Greystones</option>
+      <select id="hist-area" aria-label="Select Dublin district">
+        <option value="Dublin 1">Dublin 1 — O'Connell St, Henry St, Abbey St, Connolly Station, IFSC, Parnell Sq, Mountjoy Sq</option>
+        <option value="Dublin 2">Dublin 2 — Grafton St, St Stephen's Green, Merrion Sq, Temple Bar, Grand Canal Dock, Trinity</option>
+        <option value="Dublin 3">Dublin 3 — Clontarf, Fairview, Marino, East Wall, Ballybough, North Strand, Dollymount</option>
+        <option value="Dublin 4">Dublin 4 — Ballsbridge, Donnybrook, Sandymount, Ringsend, Irishtown, Merrion, Pembroke</option>
+        <option value="Dublin 5">Dublin 5 — Raheny, Artane, Kilbarrack, Killester, Harmonstown, Edenmore, Donnycarney East, Clontarf</option>
+        <option value="Dublin 6">Dublin 6 — Ranelagh, Rathmines, Rathgar, Milltown, Dartry, Palmerston Park</option>
+        <option value="Dublin 6W">Dublin 6W — Harold's Cross, Terenure, Kimmage, Templeogue, Fortfield</option>
+        <option value="Dublin 7">Dublin 7 — Phibsborough, Stoneybatter, Smithfield, Cabra, Grangegorman, Broadstone, Navan Rd</option>
+        <option value="Dublin 8">Dublin 8 — The Liberties, Kilmainham, Inchicore, Rialto, Portobello, Fatima, Heuston Station</option>
+        <option value="Dublin 9">Dublin 9 — Drumcondra, Santry, Whitehall, Beaumont, Glasnevin, Griffith Ave, Collins Ave, Larkhill</option>
+        <option value="Dublin 10">Dublin 10 — Ballyfermot, Cherry Orchard, Kylemore, Park West</option>
+        <option value="Dublin 11">Dublin 11 — Finglas, Charlestown SC, Cappagh, Cardiffsbridge, Glasnevin Cemetery zone, Ballygall</option>
+        <option value="Dublin 12">Dublin 12 — Crumlin, Drimnagh, Walkinstown, Bluebell, Greenhills, Ballymount, Kimmage West</option>
+        <option value="Dublin 13">Dublin 13 — Howth, Sutton, Baldoyle, Donaghmede, Clongriffin, Clarehall, Belmayne, Bayside</option>
+        <option value="Dublin 14">Dublin 14 — Dundrum, Churchtown, Clonskeagh, Goatstown, Windy Arbour, Nutgrove, Rathfarnham lower</option>
+        <option value="Dublin 15">Dublin 15 — Blanchardstown, Castleknock, Ongar, Tyrrelstown, Mulhuddart, Clonsilla, Damastown</option>
+        <option value="Dublin 16">Dublin 16 — Ballinteer, Knocklyon, Ballyboden, Whitechurch, Rathfarnham upper, Marlay Park zone</option>
+        <option value="Dublin 17">Dublin 17 — Coolock, Darndale, Priorswood, Balgriffin, Belcamp, Clonshaugh, Glin</option>
+        <option value="Dublin 18">Dublin 18 — Sandyford, Leopardstown, Foxrock, Cherrywood, Stepaside, Kilternan, Shankill, Cabinteely</option>
+        <option value="Dublin 20">Dublin 20 — Palmerstown, Chapelizod, Strawberry Beds, Phoenix Park west</option>
+        <option value="Dublin 22">Dublin 22 — Clondalkin, Neilstown, Quarryvale, Liffey Valley SC, Grange Castle, Kingswood</option>
+        <option value="Dublin 24">Dublin 24 — Tallaght, Jobstown, Kilnamanagh, Citywest, Firhouse, Saggart, Rathcoole, Kiltipper</option>
+        <option value="Fingal">Fingal — Swords (K67), Malahide (K36), Balbriggan (K32), Skerries (K56), Lusk (K45), Rush</option>
+        <option value="South Dublin">South Dublin — Lucan (K78), Adamstown, Dodsboro, Rathcoole, Newcastle, Saggart outer</option>
+        <option value="Dun Laoghaire-Rathdown">Dun Laoghaire-Rathdown — Blackrock (A94), Dun Laoghaire (A96), Dalkey, Killiney, Greystones</option>
       </select>
     </div>
     <div>
       <label>Time Period</label>
-      <select id="hist-period" onchange="toggleCustomDates()">
+      <select id="hist-period" aria-label="Select time period" onchange="toggleCustomDates()">
         <option value="today">Today</option><option value="yesterday">Yesterday</option>
         <option value="week">Past Week</option><option value="month">Past Month</option>
         <option value="3months">Past 3 Months</option><option value="year">Past Year</option>
         <option value="custom">Custom Range</option>
       </select>
     </div>
-    <div id="custom-from" style="display:none"><label>From</label><input type="date" id="hist-from"></div>
-    <div id="custom-to" style="display:none"><label>To</label><input type="date" id="hist-to"></div>
+    <div id="custom-from" style="display:none"><label>From</label><input type="date" id="hist-from" aria-label="From date"></div>
+    <div id="custom-to" style="display:none"><label>To</label><input type="date" id="hist-to" aria-label="To date"></div>
     <button onclick="loadHistorical()">Analyse</button>
   </div>
   <div id="hist-loading" class="loading" style="display:none">Querying historical data via Amazon Athena...</div>
@@ -225,9 +225,34 @@
 const DATA_URL="https://routewatch-bucket.s3.us-east-1.amazonaws.com/serving-output/latest.json";
 const REFRESH_MS=120000;
 const OPERATOR_NAMES={"1":"Dublin Bus","03C":"Go-Ahead Ireland","3":"Go-Ahead Ireland","10000":"Luas","IR":"Irish Rail"};
-const IR_ROUTES=["BRAY-HOWTH-I","DUB-BFT-I","DUB-BFT-O","DUB-CORK-O","DUB-DRO/DUN-O","DUB-EUROPORT-I","DUB-GALWAY-O","DUB-LIMERICK-I","DUB-MAYNOOTH-O","DUB-NEN-LIM-I","DUB-PORTLAOIS-O","DUB-SLIGO-O","DUB-TRALEE-O","DUB-WATERFORD-I","DUB-WESTPORT-I"];
-const IR_DISPLAY={"BRAY-HOWTH-I":"DART","DUB-BFT-I":"Irish Rail \u2014 Belfast Enterprise","DUB-BFT-O":"Irish Rail \u2014 Belfast Enterprise","DUB-CORK-O":"Irish Rail \u2014 Cork","DUB-DRO/DUN-O":"Irish Rail \u2014 Drogheda / Dundalk","DUB-EUROPORT-I":"Irish Rail \u2014 Rosslare Europort","DUB-GALWAY-O":"Irish Rail \u2014 Galway","DUB-LIMERICK-I":"Irish Rail \u2014 Limerick","DUB-MAYNOOTH-O":"Irish Rail \u2014 Maynooth / M3 Parkway","DUB-NEN-LIM-I":"Irish Rail \u2014 Limerick via Nenagh","DUB-PORTLAOIS-O":"Irish Rail \u2014 Kildare Line","DUB-SLIGO-O":"Irish Rail \u2014 Sligo","DUB-TRALEE-O":"Irish Rail \u2014 Tralee","DUB-WATERFORD-I":"Irish Rail \u2014 Waterford","DUB-WESTPORT-I":"Irish Rail \u2014 Westport / Ballina"};
-const IR_DESC={"BRAY-HOWTH-I":"Greystones / Bray \u2194 Howth / Balbriggan","DUB-BFT-I":"Belfast Central \u2192 Dublin Connolly","DUB-BFT-O":"Dublin Connolly \u2192 Belfast Central","DUB-CORK-O":"Dublin Heuston \u2192 Cork Kent","DUB-DRO/DUN-O":"Dublin Connolly \u2192 Drogheda / Dundalk / Newry","DUB-EUROPORT-I":"Dublin Connolly \u2192 Rosslare Europort","DUB-GALWAY-O":"Dublin Heuston \u2192 Galway Ceannt","DUB-LIMERICK-I":"Dublin Heuston \u2192 Limerick Colbert","DUB-MAYNOOTH-O":"Dublin Connolly / Heuston \u2194 Maynooth / M3 Parkway","DUB-NEN-LIM-I":"Dublin Heuston \u2192 Limerick via Nenagh","DUB-PORTLAOIS-O":"Grand Canal Dock / Heuston \u2194 Hazelhatch / Newbridge / Portlaoise","DUB-SLIGO-O":"Dublin Connolly \u2192 Sligo","DUB-TRALEE-O":"Dublin Heuston \u2192 Tralee","DUB-WATERFORD-I":"Dublin Heuston \u2192 Waterford Plunkett","DUB-WESTPORT-I":"Dublin Heuston \u2192 Westport / Ballina"};
+const IR_ROUTES=["BRAY-HOWTH-I","BRAY-HOWTH-O","DUB-BFT-I","DUB-BFT-O","DUB-CORK-I","DUB-CORK-O","DUB-DRO/DUN-I","DUB-DRO/DUN-O","DUB-EUROPORT-I","DUB-EUROPORT-O","DUB-GALWAY-I","DUB-GALWAY-O","DUB-LIMERICK-I","DUB-LIMERICK-O","DUB-NEN-LIM-I","DUB-MAYNOOTH-I","DUB-MAYNOOTH-O","DUB-PORTLAOIS-I","DUB-PORTLAOIS-O","DUB-SLIGO-I","DUB-SLIGO-O","DUB-TRALEE-I","DUB-TRALEE-O","DUB-WATERFORD-I","DUB-WATERFORD-O","DUB-WESTPORT-I","DUB-WESTPORT-O"];
+const IR_DISPLAY={"BRAY-HOWTH-I":"DART","BRAY-HOWTH-O":"DART",
+    "DUB-BFT-I":"Irish Rail — Belfast Enterprise","DUB-BFT-O":"Irish Rail — Belfast Enterprise",
+    "DUB-CORK-I":"Irish Rail — Cork","DUB-CORK-O":"Irish Rail — Cork",
+    "DUB-DRO/DUN-I":"Irish Rail — Dublin to Dundalk","DUB-DRO/DUN-O":"Irish Rail — Dublin to Dundalk",
+    "DUB-EUROPORT-I":"Irish Rail — Rosslare Europort","DUB-EUROPORT-O":"Irish Rail — Rosslare Europort",
+    "DUB-GALWAY-I":"Irish Rail — Galway","DUB-GALWAY-O":"Irish Rail — Galway",
+    "DUB-LIMERICK-I":"Irish Rail — Limerick","DUB-LIMERICK-O":"Irish Rail — Limerick",
+    "DUB-NEN-LIM-I":"Irish Rail — Limerick via Nenagh",
+    "DUB-MAYNOOTH-I":"Irish Rail — Maynooth / M3 Parkway","DUB-MAYNOOTH-O":"Irish Rail — Maynooth / M3 Parkway",
+    "DUB-PORTLAOIS-I":"Irish Rail — Kildare Line","DUB-PORTLAOIS-O":"Irish Rail — Kildare Line",
+    "DUB-SLIGO-I":"Irish Rail — Sligo","DUB-SLIGO-O":"Irish Rail — Sligo",
+    "DUB-TRALEE-I":"Irish Rail — Tralee","DUB-TRALEE-O":"Irish Rail — Tralee",
+    "DUB-WATERFORD-I":"Irish Rail — Waterford","DUB-WATERFORD-O":"Irish Rail — Waterford",
+    "DUB-WESTPORT-I":"Irish Rail — Westport / Ballina","DUB-WESTPORT-O":"Irish Rail — Westport / Ballina","DUB-BFT-I":"Irish Rail \u2014 Dublin Connolly to Belfast Grand Central","DUB-BFT-O":"Irish Rail \u2014 Dublin Connolly to Belfast Grand Central","DUB-CORK-O":"Irish Rail \u2014 Cork","DUB-DRO/DUN-O":"Irish Rail \u2014 Dublin to Dundalk","DUB-EUROPORT-I":"Irish Rail \u2014 Rosslare Europort","DUB-GALWAY-O":"Irish Rail \u2014 Galway","DUB-LIMERICK-I":"Irish Rail \u2014 Limerick","DUB-MAYNOOTH-O":"Irish Rail \u2014 Dublin Connolly to Maynooth and M3 Parkway","DUB-NEN-LIM-I":"Irish Rail \u2014 Limerick via Nenagh","DUB-PORTLAOIS-O":"Irish Rail \u2014 Grand Canal Dock \ Heuston to Portlaoise","DUB-SLIGO-O":"Irish Rail \u2014 Sligo","DUB-TRALEE-O":"Irish Rail \u2014 Tralee","DUB-WATERFORD-I":"Irish Rail \u2014 Waterford","DUB-WESTPORT-I":"Irish Rail \u2014 Westport / Ballina"};
+const IR_DESC={"BRAY-HOWTH-I":"Greystones / Bray ↔ Howth / Balbriggan",
+    "BRAY-HOWTH-O":"Howth / Balbriggan ↔ Greystones / Bray",
+    "DUB-CORK-I":"Cork Kent → Dublin Heuston",
+    "DUB-DRO/DUN-I":"Dundalk / Drogheda → Dublin Connolly",
+    "DUB-EUROPORT-O":"Dublin Connolly → Rosslare Europort",
+    "DUB-GALWAY-I":"Galway Ceannt → Dublin Heuston",
+    "DUB-LIMERICK-O":"Dublin Heuston → Limerick Colbert",
+    "DUB-MAYNOOTH-I":"Maynooth / M3 Parkway → Dublin Connolly",
+    "DUB-PORTLAOIS-I":"Portlaoise / Newbridge → Grand Canal Dock",
+    "DUB-SLIGO-I":"Sligo → Dublin Connolly",
+    "DUB-TRALEE-I":"Tralee → Dublin Heuston",
+    "DUB-WATERFORD-O":"Dublin Heuston → Waterford Plunkett",
+    "DUB-WESTPORT-O":"Westport / Ballina → Dublin Heuston","DUB-BFT-I":"Dublin Connolly \u2194 Belfast Grand Central","DUB-BFT-O":"Dublin Connolly \u2194 Belfast Grand Central","DUB-CORK-O":"Dublin Heuston \u2192 Cork Kent","DUB-DRO/DUN-O":"Dublin Connolly \u2194 Drogheda / Dundalk","DUB-EUROPORT-I":"Dublin Connolly \u2192 Rosslare Europort","DUB-GALWAY-O":"Dublin Heuston \u2192 Galway Ceannt","DUB-LIMERICK-I":"Dublin Heuston \u2192 Limerick Colbert","DUB-MAYNOOTH-O":"Dublin Connolly / Heuston \u2194 Maynooth / M3 Parkway / Longford","DUB-NEN-LIM-I":"Dublin Heuston \u2192 Limerick via Nenagh","DUB-PORTLAOIS-O":"Grand Canal Dock / Heuston \u2194 Hazelhatch / Newbridge / Portlaoise (Kildare Line)","DUB-SLIGO-O":"Dublin Connolly \u2192 Sligo","DUB-TRALEE-O":"Dublin Heuston \u2192 Tralee","DUB-WATERFORD-I":"Dublin Heuston \u2192 Waterford Plunkett","DUB-WESTPORT-I":"Dublin Heuston \u2192 Westport / Ballina"};
 const LUAS_DESC={"RED":"The Point / Connolly \u2194 Tallaght / Saggart \u2014 via Heuston, Fatima, Red Cow","GREEN":"Broombridge / Parnell \u2194 Brides Glen / Sandyford \u2014 via St Stephen's Green, Dundrum"};
 
 // Complete Dublin Bus route descriptions from official dublinbus.ie timetables page
@@ -250,6 +275,7 @@ const DB={
   "15B":["Merrion Square","Stocking Ave."],
   "15D":["Merrion Sq.","Whitechurch"],
   "16":["Dublin Airport","Ballinteer (Kingston)"],
+  "16D":["Dublin Airport","Ballinteer (Kingston)"],
   "19":["Merrion Square","Dublin Airport"],
   "23":["Charlestown Shopping Centre","Merrion Square"],
   "24":["Dublin Airport","Merrion Square"],
@@ -274,11 +300,11 @@ const DB={
   "39X":["Burlington Road","Ongar"],
   "40D":["Parnell St.","Tyrrelstown"],
   "40E":["Broombridge Luas","Tyrrelstown"],
-  "41":["Lower Abbey St.","Swords Manor"],
-  "41B":["Lwr Abbey St.","Rolestown"],
-  "41C":["Lower Abbey St.","Swords Manor via River Valley"],
-  "41D":["Lwr. Abbey St.","Swords Business Park"],
-  "41X":["UCD Belfield","Knocksedan / Swords"],
+  "41":["Lower Abbey St.","Swords Manor via Drumcondra (Dublin 9)"],
+  "41B":["Lwr Abbey St.","Rolestown via Drumcondra (Dublin 9)"],
+  "41C":["Lower Abbey St.","Swords Manor via River Valley and Drumcondra"],
+  "41D":["Lwr. Abbey St.","Swords Business Park via Drumcondra (Dublin 9)"],
+  "41X":["UCD Belfield","Knocksedan / Swords via Drumcondra"],
   "42":["Talbot St.","Sand's Hotel Portmarnock"],
   "42D":["DCU","Portmarnock"],
   "42N":["D'Olier St.","Portmarnock Station (Night)"],
@@ -298,7 +324,7 @@ const DB={
   "65A":["Tallaght The Square","Blessington"],
   "65B":["Poolbeg Street","Citywest"],
   "68":["Hawkins St.","Newcastle / Greenogue Business Park"],
-  "68A":["Hawkins St.","Newcastle / Greenogue Business Park"],
+  "68A":["Hawkins St.","Bulfin Road (short working)"],
   "69":["Hawkins St.","Rathcoole"],
   "69N":["Aston Quay","Saggart (Night)"],
   "69X":["Hawkins St.","Rathcoole Express"],
@@ -328,9 +354,9 @@ const DB={
   "C4":["Maynooth","Ringsend Road"],
   "C5":["Maynooth","Ringsend Road (Night)"],
   "C6":["Maynooth","Ringsend Road via Celbridge"],
-  "E1":["Ballywaltrim","Northwood"],
-  "E2":["Harristown","Dun Laoghaire"],
-  "F1":["Ballymun IKEA","Tallaght The Square"],
+  "E1":["Ballywaltrim (Bray)","Northwood (Santry, Dublin 9)"],
+  "E2":["Harristown","Dun Laoghaire via Connolly Station"],
+  "F1":["IKEA Ballymun","Tallaght The Square via City Centre"],
   "F2":["Charlestown Shopping Centre","Rossmore"],
   "F3":["Charlestown Shopping Centre","Limekiln Avenue"],
   "G1":["Spencer Dock","Red Cow Luas"],
@@ -424,19 +450,46 @@ const GAI={
   "W6":["Community College","The Square"]
 };
 
-const DISTRICT_OPERATORS={"Dublin 1":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 2":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 3":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 4":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 5":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 6":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 6W":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 7":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 8":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 9":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 10":["Dublin Bus","Go-Ahead Ireland"],"Dublin 11":["Dublin Bus","Go-Ahead Ireland"],"Dublin 12":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 13":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Dublin 14":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 15":["Dublin Bus","Go-Ahead Ireland"],"Dublin 16":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 17":["Dublin Bus","Go-Ahead Ireland"],"Dublin 18":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"],"Dublin 20":["Dublin Bus","Go-Ahead Ireland"],"Dublin 22":["Dublin Bus","Go-Ahead Ireland","Luas"],"Dublin 24":["Dublin Bus","Go-Ahead Ireland","Luas"],"Fingal":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"South Dublin":["Dublin Bus","Go-Ahead Ireland"],"Dun Laoghaire-Rathdown":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],"Greater Dublin":["Dublin Bus","Go-Ahead Ireland","Luas","Irish Rail"]};
+const DISTRICT_OPERATORS={
+  "Dublin 1": ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dublin 2": ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dublin 3": ["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 4": ["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 5": ["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 6": ["Dublin Bus","Go-Ahead Ireland","Luas"],
+  "Dublin 6W":["Dublin Bus","Go-Ahead Ireland"],
+  "Dublin 7": ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dublin 8": ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dublin 9": ["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 10":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 11":["Dublin Bus","Go-Ahead Ireland"],
+  "Dublin 12":["Dublin Bus","Go-Ahead Ireland","Luas"],
+  "Dublin 13":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 14":["Dublin Bus","Go-Ahead Ireland","Luas"],
+  "Dublin 15":["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "Dublin 16":["Dublin Bus","Go-Ahead Ireland"],
+  "Dublin 17":["Dublin Bus","Go-Ahead Ireland"],
+  "Dublin 18":["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dublin 20":["Dublin Bus","Go-Ahead Ireland"],
+  "Dublin 22":["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dublin 24":["Dublin Bus","Go-Ahead Ireland","Luas"],
+  "Fingal":   ["Dublin Bus","Go-Ahead Ireland","Irish Rail"],
+  "South Dublin":           ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Dun Laoghaire-Rathdown": ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"],
+  "Greater Dublin":         ["Dublin Bus","Go-Ahead Ireland","Irish Rail","Luas"]
+}
 const OPERATOR_STATS={"Dublin Bus":{journeys:48200,on_time:74.3,hist:77.0},"Go-Ahead Ireland":{journeys:12400,on_time:71.8,hist:74.0},"Luas":{journeys:16100,on_time:82.1,hist:88.0},"Irish Rail":{journeys:3200,on_time:80.1,hist:78.0}};
 
 let allRoutes=[],sortKey="z_score",sortDesc=true,liveData=null;
 
 function showTab(tab,el){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));el.classList.add("active");document.getElementById(tab+"-view").classList.add("active");if(tab==="routes"&&liveData)renderRoutesTab(liveData);}
-function badge(s){s=s||"UNKNOWN";return`<span class="badge badge-${s}">${s.replace(/_/g," ")}</span>`;}
+function badge(s="UNKNOWN"){return`<span class="badge badge-${s}">${s.replaceAll("_"," ")}</span>`;}
 function formatTime(ts){if(!ts)return"\u2014";return new Date(ts*1000).toLocaleTimeString();}
 function zClass(z){if(z>=3)return"INCIDENT_LIKELY";if(z>=1)return"MINOR_DELAY";return"ON_TIME";}
 function delayColor(s){if(s==="INCIDENT_LIKELY")return"#fc8181";if(s==="MAJOR_DELAY")return"#f6ad55";if(s==="MINOR_DELAY")return"#ecc94b";return"#68d391";}
 function dotClass(s){if(s==="INCIDENT_LIKELY"||s==="MAJOR_DELAY")return"dot-red";if(s==="MINOR_DELAY")return"dot-yellow";if(s==="ON_TIME")return"dot-green";return"dot-grey";}
 function getOp(rid){if(IR_ROUTES.includes(rid))return"IR";const ag=(rid||"").split(" ")[0];if(ag==="03C"||ag==="3")return"03C";if(ag==="10000")return"10000";if(ag==="1")return"1";return"OTHER";}
-function getName(r){if(IR_DISPLAY[r.route_id])return IR_DISPLAY[r.route_id];const p=(r.route_id||"").split(" ");const ag=p[0],num=p[1]||"";if(!num)return r.route_id;if(ag==="10000")return num==="RED"?"Luas Red Line":"Luas Green Line";if(ag==="1")return`Bus ${num}`;if(ag==="03C"||ag==="3")return`Go-Ahead ${num}`;return`${ag} ${num}`;}
+function getName(r){if(IR_DISPLAY[r.route_id])return IR_DISPLAY[r.route_id];const p=(r.route_id||"").split(" ");const ag=p[0],num=p[1]||"";if(!num)return r.route_id;if(ag==="10000"){const n=num.toUpperCase();return n==="RED"?"Luas Red Line":"Luas Green Line";}if(ag==="1")return`Bus ${num}`;if(ag==="03C"||ag==="3")return`Go-Ahead ${num}`;return`${ag} ${num}`;}
 function getDesc(r){if(IR_DESC[r.route_id])return IR_DESC[r.route_id];const p=(r.route_id||"").split(" ");const ag=p[0],num=p[1]||"";if(ag==="10000"&&LUAS_DESC[num])return LUAS_DESC[num];const numUpper=num.toUpperCase();if(ag==="1"&&DB[numUpper])return DB[numUpper][0]+" \u2194 "+DB[numUpper][1];if((ag==="03C"||ag==="3")&&GAI[numUpper])return GAI[numUpper][0]+" \u2194 "+GAI[numUpper][1];return"";}
 
 function renderNetworkBar(s){document.getElementById("network-bar").innerHTML=`<div><div class="label">Active vehicles</div><div class="value">${s.total_active_vehicles||0}</div></div><div><div class="label">Currently delayed</div><div class="value MAJOR_DELAY">${s.total_delayed||0}</div></div><div><div class="label">Delayed %</div><div class="value">${(s.delayed_pct||0).toFixed(1)}%</div></div><div><div class="label">Historical avg %</div><div class="value">${s.historical_avg_pct||31.2}%</div></div><div><div class="label">Network status</div><div class="value" style="font-size:16px">${badge(s.network_status)}</div></div><div><div class="label">As of</div><div class="value" style="font-size:14px">${formatTime(s.generated_at)}</div></div>`;}
@@ -459,12 +512,12 @@ const h=`<th>District</th>`+opL.map(o=>`<th><span class="dot ${dotClass(o.status
 const rows=top.map(area=>{const dOps=DISTRICT_OPERATORS[area.area]||[];const cells=opL.map(op=>dOps.includes(op.name)?`<td><span class="dot ${dotClass(area.status)}"></span></td>`:`<td><span style="color:#2d3748">\u2014</span></td>`).join("");return`<tr><td>${area.area}</td>${cells}<td>${badge(area.status)}</td></tr>`;}).join("");
 c.innerHTML=`<table class="cross-table"><thead><tr>${h}</tr></thead><tbody>${rows}</tbody></table><div style="font-size:11px;color:#718096;margin-top:8px">&#9679; <span style="color:#68d391">Green</span> = On Time &nbsp; &#9679; <span style="color:#f6ad55">Yellow</span> = Minor Delay &nbsp; &#9679; <span style="color:#fc8181">Red</span> = Major Delay &nbsp; \u2014 = Operator does not serve this district</div>`;}
 
-function renderRoutesTab(data){document.getElementById("routes-loading").style.display="none";document.getElementById("routes-content").style.display="block";allRoutes=(data.routes||[]).map(r=>({...r,operator_id:getOp(r.route_id),display_name:getName(r),description:getDesc(r),historical_mean:180}));filterRoutes();}
+function renderRoutesTab(data){document.getElementById("routes-loading").style.display="none";document.getElementById("routes-content").style.display="block";allRoutes=(data.routes||[]).map(r=>({...r,operator_id:getOp(r.route_id),display_name:getName(r),description:getDesc(r),historical_mean:r.historical_mean||180,all_areas:r.all_areas||(r.area?[r.area]:[])}));filterRoutes();}
 
 function filterRoutes(){const search=document.getElementById("route-search").value.toLowerCase();const opF=document.getElementById("operator-filter").value;const dF=document.getElementById("route-district-filter").value;const sF=document.getElementById("status-filter").value;
 let f=allRoutes.filter(r=>{const ms=!search||r.route_id.toLowerCase().includes(search)||(r.display_name||"").toLowerCase().includes(search)||(r.description||"").toLowerCase().includes(search);
-let mo=opF==="all";if(!mo){if(opF==="IR")mo=IR_ROUTES.includes(r.route_id);else if(opF==="03C")mo=r.route_id.startsWith("03C ")||r.route_id.startsWith("3 ");else mo=r.route_id.startsWith(opF+" ");}
-const md=dF==="all"||(r.area||"")===dF;const ms2=sF==="all"||r.status===sF;return ms&&mo&&md&&ms2;});
+const mo=opF==="all"||(opF==="IR"&&IR_ROUTES.includes(r.route_id))||(opF==="03C"&&(r.route_id.startsWith("03C ")||r.route_id.startsWith("3 ")))||(!["all","IR","03C"].includes(opF)&&r.route_id.startsWith(opF+" "));
+const md=dF==="all"||(r.area||"")===dF||(Array.isArray(r.all_areas)&&r.all_areas.includes(dF));const ms2=sF==="all"||r.status===sF;return ms&&mo&&md&&ms2;});
 f.sort((a,b)=>{const av=a[sortKey]??0;const bv=b[sortKey]??0;return sortDesc?bv-av:av-bv;});
 document.getElementById("route-count").textContent=`Showing ${f.length} of ${allRoutes.length} routes`;
 const tbody=document.getElementById("route-table-body");
@@ -497,8 +550,7 @@ document.getElementById("last-updated").textContent="Last updated: "+ts+" \u2014
 if(document.getElementById("routes-view").classList.contains("active"))renderRoutesTab(liveData);
 }catch(err){document.getElementById("live-loading").style.display="none";document.getElementById("live-error").style.display="block";document.getElementById("live-error").textContent="Cannot load live data: "+err.message+" \u2014 Check producer is running on EC2.";}}
 
-loadLiveData();
-setInterval(loadLiveData,REFRESH_MS);
+(function init(){loadLiveData();setInterval(loadLiveData,REFRESH_MS);})();
 </script>
 </body>
 </html>
